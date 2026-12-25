@@ -117,69 +117,82 @@
     { id:2, tag:"🔥 ХИТ", name:"Жилетка Moncler Gloss", desc:"Глянцевая чёрная жилетка с капюшоном.", price:2000, img:"2.jpg" },
     { id:3, tag:"🎄 ЛИМИТКА", name:"Пуховик Supreme × Jordan", desc:"Тёмно-синий зимний пуховик с мехом.", price:2000, img:"3.jpg" },
     { id:4, tag:"⚡ КОМПЛЕКТ", name:"Ветровка Nike Nocta (жёлтая)", desc:"Серо-жёлтая ветровка Nike с лампасами.", price:2000, img:"4.jpg" },
-{ id:5, tag:"✨ НОВИНКА", name:"Ветровка Nike Nocta (зелёная)", desc:"Оливково-зелёная ветровка Nike Nocta.", price:2000, img:"5.jpg" }
-];
-let cart = [];
-function mk(t, c, txt) { const e=document.createElement(t); if(c) e.className=c; if(txt!==undefined) e.textContent=txt; return e; }
-const grid = document.getElementById("products-grid");
-ITEMS.forEach(function(p) {
-const card = mk("div","card"), img = mk("img"); img.src = p.img;
-const body = mk("div","card-body"), foot = mk("div","card-footer"), btn = mk("button","add-btn","+ В корзину");
-btn.onclick = function() {
-const f = cart.find(function(x){ return x.id===p.id; });
-if(f) f.qty++; else cart.push({id:p.id, name:p.name, price:p.price, qty:1});
-drawCart();
-};
-foot.append(mk("div","price",p.price+" сом"), btn);
-body.append(mk("div","card-tag",p.tag), mk("div","card-title",p.name), mk("div","card-desc",p.desc), foot);
-card.append(img, body); grid.appendChild(card);
-});
-function drawCart() {
-document.getElementById("cart-count").textContent = cart.reduce(function(s,i){ return s+i.qty; }, 0);
-document.getElementById("cart-total").textContent = cart.reduce(function(s,i){ return s+i.price*i.qty; }, 0);
-const box = document.getElementById("cart-items"); box.innerHTML = "";
-if(!cart.length) { box.appendChild(mk("p","","Корзина пуста")); return; }
-cart.forEach(function(i, idx) {
-const row = mk("div","cart-item"), info = mk("div"), qb = mk("div"); qb.style.cssText="display:flex;align-items:center;gap:6px;";
-info.append(mk("div","",i.name), mk("small","",i.price+" сом × "+i.qty));
-const b1 = mk("button","qty-btn","-"); b1.onclick = function(){ i.qty--; if(i.qty<=0) cart.splice(idx,1); drawCart(); };
-const b2 = mk("button","qty-btn","+"); b2.onclick = function(){ i.qty++; drawCart(); };
-qb.append(b1, mk("span","",i.qty), b2); row.append(info, qb); box.appendChild(row);
-});
-}
-function orderText() {
-const n = document.getElementById("cust-name").value.trim(), ph = document.getElementById("cust-phone").value.trim(), sz = document.getElementById("cust-size").value, ad = document.getElementById("cust-address").value.trim();
-if(!cart.length) { alert("Добавьте товар в корзину!"); return null; }
-if(!n || !ph || !ad) { alert("Заполните имя, телефон и адрес!"); return null; }
-const l = cart.map(function(i,k){ return (k+1)+". "+i.name+" ("+i.qty+" шт.) — "+(i.pricei.qty)+" сом"; }).join("\n");
-const t = cart.reduce(function(s,i){ return s+i.pricei.qty; }, 0);
-return { total:t, addr:ad, raw:"❄️ Новый заказ BISHDRIP:\n"+l+"\n\n💰 Итого: "+t+" сом\n📏 Размер: "+sz+"\n👤 Имя: "+n+"\n📞 Тел: "+ph+"\n📍 Адрес: "+ad };
-}
-document.getElementById("site-order-btn").onclick = function() {
-const d = orderText(); if(!d) return;
-fetch("telegram.org"+TOKEN+"/sendMessage", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:CHAT_ID, text:d.raw}) });
-document.getElementById("order-form-wrap").style.display="none";
-document.getElementById("order-success").style.display="block";
-document.getElementById("success-details").textContent="Сумма: "+d.total+" сом. Адрес: "+d.addr;
-cart=[]; drawCart();
-};
-document.getElementById("wa-order-btn").onclick = function() {
-const d = orderText(); if(!d) return;
-window.open("wa.me"+WA+"?text="+encodeURIComponent(d.raw), "_blank");
-};
-document.getElementById("open-cart-btn").onclick = function() { document.getElementById("order-form-wrap").style.display="block"; document.getElementById("order-success").style.display="none"; document.getElementById("cart-modal").classList.add("active"); drawCart(); };
-document.getElementById("close-cart-btn").onclick = function() { document.getElementById("cart-modal").classList.remove("active"); };
-document.getElementById("done-btn").onclick = function() { document.getElementById("cart-modal").classList.remove("active"); };
-const c = document.getElementById("snow"), ctx = c.getContext("2d");
-let w = c.width = innerWidth, h = c.height = innerHeight, fl = [];
-onresize = function(){ w = c.width = innerWidth; h = c.height = innerHeight; };
-for(let i=0;i<40;i++) fl.push({x:Math.random()w, y:Math.random()h, sz:Math.random()6+5, sp:Math.random()+0.5, a:Math.random()3, r:(Math.random()-0.5)0.03});
-function loop() {
-ctx.clearRect(0,0,w,h); ctx.strokeStyle="rgba(43,140,190,0.55)"; ctx.lineWidth=1.4;
-fl.forEach(function(f){ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.a);
-for(let k=0;k<6;k++){ ctx.rotate(1.047); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-f.sz); ctx.moveTo(0,-f.sz0.55); ctx.lineTo(-f.sz0.3,-f.sz0.8); ctx.moveTo(0,-f.sz0.55); ctx.lineTo(f.sz0.3,-f.sz*0.8); ctx.stroke(); }
-ctx.restore(); f.y+=f.sp; f.a+=f.r; if(f.y>h+15){ f.y=-15; f.x=Math.random()*w; }
-});
-requestAnimationFrame(loop);
-}
-loop();
+    { id:5, tag:"✨ НОВИНКА", name:"Ветровка Nike Nocta (зелёная)", desc:"Оливково-зелёная ветровка Nike Nocta.", price:2000, img:"5.jpg" }
+  ];
+  let cart = [];
+  function mk(t, c, txt) { const e=document.createElement(t); if(c) e.className=c; if(txt!==undefined) e.textContent=txt; return e; }
+
+  const grid = document.getElementById("products-grid");
+  ITEMS.forEach(function(p) {
+    const card = mk("div","card"), img = mk("img"); img.src = p.img;
+    const body = mk("div","card-body"), foot = mk("div","card-footer"), btn = mk("button","add-btn","+ В корзину");
+    btn.onclick = function() {
+      const f = cart.find(function(x){ return x.id===p.id; });
+      if(f) f.qty++; else cart.push({id:p.id, name:p.name, price:p.price, qty:1});
+      drawCart();
+    };
+    foot.append(mk("div","price",p.price+" сом"), btn);
+    body.append(mk("div","card-tag",p.tag), mk("div","card-title",p.name), mk("div","card-desc",p.desc), foot);
+    card.append(img, body); grid.appendChild(card);
+  });
+
+  function drawCart() {
+    document.getElementById("cart-count").textContent = cart.reduce(function(s,i){ return s+i.qty; }, 0);
+    document.getElementById("cart-total").textContent = cart.reduce(function(s,i){ return s+i.price*i.qty; }, 0);
+    const box = document.getElementById("cart-items"); box.innerHTML = "";
+    if(!cart.length) { box.appendChild(mk("p","","Корзина пуста")); return; }
+    cart.forEach(function(i, idx) {
+      const row = mk("div","cart-item"), info = mk("div"), qb = mk("div"); qb.style.cssText="display:flex;align-items:center;gap:6px;";
+      info.append(mk("div","",i.name), mk("small","",i.price+" сом × "+i.qty));
+      const b1 = mk("button","qty-btn","-"); b1.onclick = function(){ i.qty--; if(i.qty<=0) cart.splice(idx,1); drawCart(); };
+      const b2 = mk("button","qty-btn","+"); b2.onclick = function(){ i.qty++; drawCart(); };
+      qb.append(b1, mk("span","",i.qty), b2); row.append(info, qb); box.appendChild(row);
+    });
+  }
+
+  function orderText() {
+    const n = document.getElementById("cust-name").value.trim(), ph = document.getElementById("cust-phone").value.trim(), sz = document.getElementById("cust-size").value, ad = document.getElementById("cust-address").value.trim();
+    if(!cart.length) { alert("Добавьте товар в корзину!"); return null; }
+    if(!n || !ph || !ad) { alert("Заполните имя, телефон и адрес!"); return null; }
+    const l = cart.map(function(i,k){ return (k+1)+". "+i.name+" ("+i.qty+" шт.) — "+(i.price*i.qty)+" сом"; }).join("\n");
+    const t = cart.reduce(function(s,i){ return s+i.price*i.qty; }, 0);
+    return { total:t, addr:ad, raw:"❄️ Новый заказ BISHDRIP:\n"+l+"\n\n💰 Итого: "+t+" сом\n📏 Размер: "+sz+"\n👤 Имя: "+n+"\n📞 Тел: "+ph+"\n📍 Адрес: "+ad };
+  }
+
+  document.getElementById("site-order-btn").onclick = function() {
+    const d = orderText(); if(!d) return;
+    fetch("https://telegram.org"+TOKEN+"/sendMessage", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:CHAT_ID, text:d.raw}) });
+    document.getElementById("order-form-wrap").style.display="none";
+    document.getElementById("order-success").style.display="block";
+    document.getElementById("success-details").textContent="Сумма: "+d.total+" сом. Адрес: "+d.addr;
+    cart=[]; drawCart();
+  };
+  document.getElementById("wa-order-btn").onclick = function() {
+    const d = orderText(); if(!d) return;
+    window.open("https://wa.me"+WA+"?text="+encodeURIComponent(d.raw), "_blank");
+  };
+  document.getElementById("open-cart-btn").onclick = function() { document.getElementById("order-form-wrap").style.display="block"; document.getElementById("order-success").style.display="none"; document.getElementById("cart-modal").classList.add("active"); drawCart(); };
+  document.getElementById("close-cart-btn").onclick = function() { document.getElementById("cart-modal").classList.remove("active"); };
+  document.getElementById("done-btn").onclick = function() { document.getElementById("cart-modal").classList.remove("active"); };
+
+  const c = document.getElementById("snow"), ctx = c.getContext("2d");
+  let w = c.width = innerWidth, h = c.height = innerHeight, fl = [];
+  onresize = function(){ w = c.width = innerWidth; h = c.height = innerHeight; };
+  for(let i=0;i<40;i++) fl.push({x:Math.random()*w, y:Math.random()*h, sz:Math.random()*6+5, sp:Math.random()+0.5, a:Math.random()*3, r:(Math.random()-0.5)*0.03});
+  function loop() {
+    ctx.clearRect(0,0,w,h); ctx.strokeStyle="rgba(43,140,190,0.55)"; ctx.lineWidth=1.4;
+    fl.forEach(function(f){
+      ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.a);
+      for(let k=0;k<6;k++){
+        ctx.rotate(1.047); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-f.sz);
+        ctx.moveTo(0,-f.sz*0.55); ctx.lineTo(-f.sz*0.3,-f.sz*0.8);
+        ctx.moveTo(0,-f.sz*0.55); ctx.lineTo(f.sz*0.3,-f.sz*0.8); ctx.stroke();
+      }
+      ctx.restore(); f.y+=f.sp; f.a+=f.r; if(f.y>h+15){ f.y=-15; f.x=Math.random()*w; }
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+</body>
+</html>
