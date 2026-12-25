@@ -3,34 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BISHDRIP — Новогодний дроп</title>
+  <title>BISHDRIP — Дрип стиль</title>
   <style>
     :root { --bg: #09070e; --card: #130f1e; --border: #2c1e4a; --purple: #9d4edd; --glow: #c77dff; --muted: #a79bc2; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: radial-gradient(circle at top, #1d1133 0%, var(--bg) 55%); color: #f5f3ff; min-height: 100vh; overflow-x: hidden; }
     #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 18px; position: relative; z-index: 2; }
-    header { position: sticky; top: 0; z-index: 10; background: rgba(9, 7, 14, 0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-    .nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { height: 48px; width: 48px; object-fit: cover; border-radius: 12px; border: 1px solid var(--purple); background: #1b152b; }
-    .logo-text { font-size: 25px; font-weight: 900; letter-spacing: 2px; background: linear-gradient(90deg, #fff, var(--glow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .cart-btn { background: linear-gradient(135deg, var(--purple), #6a00f4); color: #fff; border: none; padding: 11px 18px; border-radius: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 0 18px rgba(157, 78, 221, 0.45); }
-    .hero { text-align: center; padding: 40px 16px 24px; }
-    .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: rgba(157, 78, 221, 0.16); border: 1px solid var(--purple); color: var(--glow); font-size: 13px; font-weight: 600; margin-bottom: 12px; }
-    .hero h1 { font-size: clamp(28px, 5vw, 46px); font-weight: 900; margin-bottom: 10px; }
-    .hero p { color: var(--muted); max-width: 540px; margin: 0 auto; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding: 24px 0 70px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; transition: 0.2s; }
-    .card:hover { border-color: var(--glow); transform: translateY(-4px); }
-    .card img { width: 100%; height: 290px; object-fit: cover; background: #1b152b; }
-    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
-    .card-tag { font-size: 12px; color: var(--glow); margin-bottom: 6px; font-weight: 600; }
-    .card-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-    .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; flex: 1; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; }
-    .price { font-size: 19px; font-weight: 800; }
-    .add-btn { background: rgba(157, 78, 221, 0.22); border: 1px solid var(--purple); color: #fff; padding: 9px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 12px; position: relative; z-index: 2; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(9, 7, 14, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { height: 42px; width: 42px; object-fit: cover; border-radius: 10px; border: 1px solid var(--purple); background: #1b152b; }
+    .logo-text { font-size: 22px; font-weight: 900; letter-spacing: 2px; background: linear-gradient(90deg, #fff, var(--glow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .cart-btn { background: linear-gradient(135deg, var(--purple), #6a00f4); color: #fff; border: none; padding: 9px 15px; border-radius: 11px; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: 0 0 16px rgba(157, 78, 221, 0.45); }
+    .hero { text-align: center; padding: 28px 10px 18px; }
+    .hero h1 {
+      font-size: clamp(42px, 9vw, 76px);
+      font-weight: 950;
+      letter-spacing: 4px;
+      line-height: 1;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #ffffff 15%, #e0aaff 65%, #9d4edd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(157, 78, 221, 0.55));
+    }
+    .slogan { color: var(--glow); font-size: 15px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 14px; }
+    .phones-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .phone-pill {
+      display: inline-block; padding: 7px 14px; border-radius: 999px;
+      background: rgba(157, 78, 221, 0.16); border: 1px solid var(--purple);
+      color: #fff; text-decoration: none; font-size: 14px; font-weight: 700;
+    }
+    .socials-box { margin-top: 6px; }
+    .socials-title { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .socials-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .soc-btn {
+      padding: 7px 16px; border-radius: 10px; background: #161124; border: 1px solid var(--border);
+      color: #f5f3ff; text-decoration: none; font-size: 13px; font-weight: 600; transition: 0.2s;
+    }
+    .soc-btn:hover { border-color: var(--glow); background: rgba(157, 78, 221, 0.25); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 18px 0 60px;
+    }
+    @media (min-width: 820px) {
+      .grid { gap: 22px; max-width: 780px; margin: 0 auto; }
+    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: 0.2s; }
+    .card:hover { border-color: var(--glow); transform: translateY(-3px); }
+    .card img { width: 100%; height: 195px; object-fit: cover; background: #1b152b; }
+    @media (min-width: 600px) { .card img { height: 290px; } }
+    .card-body { padding: 11px; display: flex; flex-direction: column; flex: 1; }
+    .card-tag { font-size: 10px; color: var(--glow); margin-bottom: 4px; font-weight: 700; }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.25; }
+    .card-desc { font-size: 11px; color: var(--muted); margin-bottom: 10px; flex: 1; line-height: 1.3; }
+    @media (min-width: 600px) {
+      .card-body { padding: 16px; }
+      .card-title { font-size: 18px; }
+      .card-desc { font-size: 13px; }
+    }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .price { font-size: 15px; font-weight: 800; }
+    @media (min-width: 600px) { .price { font-size: 19px; } }
+    .add-btn { background: rgba(157, 78, 221, 0.25); border: 1px solid var(--purple); color: #fff; padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .add-btn:hover { background: var(--purple); }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
     .modal-bg.active { display: flex; }
@@ -44,7 +82,7 @@
     input, select, textarea { width: 100%; background: #0c0914; border: 1px solid var(--border); color: #fff; padding: 11px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
     .qr-box { background: #0c0914; border: 1px dashed var(--purple); border-radius: 14px; padding: 14px; text-align: center; margin: 10px 0 14px; }
     .qr-box p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-    .qr-box img { width: 190px; height: 190px; object-fit: contain; border-radius: 10px; background: #fff; padding: 6px; }
+    .qr-box img { width: 185px; height: 185px; object-fit: contain; border-radius: 10px; background: #fff; padding: 6px; }
     .submit-btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #9d4edd, #5a189a); box-shadow: 0 0 20px rgba(157, 78, 221, 0.45); }
     .wa-alt { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--purple); background: #1b142b; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; }
     .success-box { display: none; text-align: center; padding: 24px 10px; }
@@ -65,13 +103,23 @@
 </header>
 <main class="container">
   <section class="hero">
-    <div class="badge">🎄 NEW YEAR DROP • BISHKEK</div>
-    <h1>Твой зимний стиль от BISHDRIP</h1>
-    <p>Новогодняя коллекция — любая позиция по 2000 сом. Выбирай вещи и оформляй заказ прямо на сайте.</p>
+    <h1>BISHDRIP</h1>
+    <div class="slogan">🔥 Дрип стиль • Твой зимний вайб • Бишкек</div>
+    <div class="phones-row">
+      <a class="phone-pill" href="tel:+996507091318">📞 0507 091 318</a>
+      <a class="phone-pill" href="tel:+996507020611">📞 0507 020 611</a>
+    </div>
+    <div class="socials-box">
+      <div class="socials-title">Мы есть в Instagram и TikTok — подписывайся!</div>
+      <div class="socials-links">
+        <a class="soc-btn" id="insta-link" href="https://instagram.com" target="_blank">📸 Instagram @bishdrip</a>
+        <a class="soc-btn" id="tiktok-link" href="https://tiktok.com" target="_blank">🎵 TikTok @bishdrip</a>
+      </div>
+    </div>
   </section>
   <section class="grid" id="products-grid"></section>
 </main>
-<footer>© 2026 BISHDRIP • Доставка по Бишкеку и всему Кыргызстану</footer>
+<footer>© 2026 BISHDRIP • Дрип стиль • Доставка по Бишкеку и КР</footer>
 <div class="modal-bg" id="cart-modal">
   <div class="modal">
     <div class="modal-head"><h3>Оформление заказа 🎁</h3><button class="close-btn" id="close-cart-btn">×</button></div>
@@ -91,7 +139,7 @@
         <p>Отсканируйте QR-код для оплаты (МБанк / О!Деньги / Элкарт) и нажмите кнопку ниже:</p>
         <img src="qr.jpg" alt="QR для оплаты" />
       </div>
-      <button class="submit-btn" id="site-order-btn">Оформить заказ на сайте</button>
+      <button class="submit-btn" id="site-order-btn">Оформить заказ через сайт</button>
       <button class="wa-alt" id="wa-order-btn">Отправить заказ и чек в WhatsApp</button>
     </div>
     <div class="success-box" id="order-success">
@@ -102,9 +150,14 @@
   </div>
 </div>
 <script>
-  const TG_BOT_TOKEN = "ВСТАВЬТЕ_ТОКЕН_БОТА";
-  const TG_CHAT_ID = "ВСТАВЬТЕ_ВАШ_CHAT_ID";
+  const TG_BOT_TOKEN = "9236709520:AAHDE5bPU1lNQtnfRXeChdhad7G3xjOv6DE";
+  const TG_CHAT_ID = "8686101536";
   const WA_PHONE = "996507091318";
+  const INSTA_URL = "https://instagram.com";
+  const TIKTOK_URL = "https://tiktok.com";
+
+  document.getElementById("insta-link").href = INSTA_URL;
+  document.getElementById("tiktok-link").href = TIKTOK_URL;
 
   const logoImg = document.getElementById("shop-logo");
   const logoCandidates = ["logo.png", "logo.jpeg", "Logo.jpg", "Logo.png", "logo.JPG", "logo.PNG"];
@@ -118,11 +171,11 @@
   };
 
   const PRODUCTS = [
-    { id: 1, tag: "❄️ WINTER DROP", name: "Куртка Moncler Black", desc: "Комбинированная чёрная куртка с трикотажными рукавами и капюшоном.", price: 2000, img: "1.jpg" },
-    { id: 2, tag: "🔥 ХИТ СЕЗОНА", name: "Жилетка Moncler Gloss", desc: "Глянцевая чёрная пуховая жилетка с капюшоном.", price: 2000, img: "2.jpg" },
-    { id: 3, tag: "🎄 ЛИМИТКА", name: "Пуховик Supreme × Jordan", desc: "Тёмно-синий зимний пуховик с меховым капюшоном и рефлективными вставками.", price: 2000, img: "3.jpg" },
-    { id: 4, tag: "⚡ КОМПЛЕКТ", name: "Ветровка Nike Nocta (серо-жёлтая)", desc: "Лёгкая ветровка Nike с контрастными жёлтыми лампасами.", price: 2000, img: "4.jpg" },
-    { id: 5, tag: "✨ НОВИНКА", name: "Ветровка Nike Nocta (зелёная)", desc: "Оливково-салатовая ветровка Nike Nocta в фирменном крое.", price: 2000, img: "5.jpg" }
+    { id: 1, tag: "❄️ DRIP DROP", name: "Куртка Moncler Black", desc: "Чёрная комбинированная куртка с капюшоном.", price: 2000, img: "1.jpg" },
+    { id: 2, tag: "🔥 ХИТ", name: "Жилетка Moncler Gloss", desc: "Глянцевая чёрная жилетка с капюшоном.", price: 2000, img: "2.jpg" },
+    { id: 3, tag: "🎄 ЛИМИТКА", name: "Пуховик Supreme × Jordan", desc: "Тёмно-синий зимний пуховик с мехом.", price: 2000, img: "3.jpg" },
+    { id: 4, tag: "⚡ КОМПЛЕКТ", name: "Ветровка Nike Nocta (жёлтая)", desc: "Серо-жёлтая ветровка Nike с лампасами.", price: 2000, img: "4.jpg" },
+    { id: 5, tag: "✨ НОВИНКА", name: "Ветровка Nike Nocta (зелёная)", desc: "Оливково-зелёная ветровка Nike Nocta.", price: 2000, img: "5.jpg" }
   ];
   let cart = [];
   function el(tag, cls, txt) {
@@ -197,17 +250,15 @@
   document.getElementById("site-order-btn").onclick = function() {
     const data = getOrderText();
     if (!data) return;
-    if (TG_BOT_TOKEN.indexOf("ВСТАВЬТЕ") === -1) {
-      const api = ["https://", "api.telegram.org/bot", TG_BOT_TOKEN, "/sendMessage"].join("");
-      fetch(api, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: TG_CHAT_ID, text: data.raw })
-      });
-    }
+    const api = ["https://", "api.telegram.org/bot", TG_BOT_TOKEN, "/sendMessage"].join("");
+    fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: TG_CHAT_ID, text: data.raw })
+    });
     document.getElementById("order-form-wrap").style.display = "none";
     document.getElementById("order-success").style.display = "block";
-    document.getElementById("success-details").textContent = "Сумма: " + data.total + " сом. Доставка по адресу: " + data.addr + ". Мы скоро свяжемся с вами для подтверждения!";
+    document.getElementById("success-details").textContent = "Сумма: " + data.total + " сом. Доставка по адресу: " + data.addr + ". Заявка отправлена, мы скоро свяжемся с вами!";
     cart = [];
     updateCartUI();
   };
@@ -251,5 +302,3 @@
   renderProducts();
   loop();
 </script>
-</body>
-</html>
