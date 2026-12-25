@@ -301,6 +301,46 @@
 
   const c = document.getElementById("snow"), ctx = c.getContext("2d");
   let w = c.width = window.innerWidth, h = c.height = window.innerHeight, flakes = [];
+  
   window.addEventListener("resize", function() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
   for (let i = 0; i < 45; i++) {
     flakes.push({
+  x: Math.random() * w, y: Math.random() * h,
+size: Math.random() * 7 + 5, speed: Math.random() * 1.1 + 0.5,
+angle: Math.random() * Math.PI, spin: (Math.random() - 0.5) * 0.03
+});
+}
+function drawFlake(f) {
+ctx.save();
+ctx.translate(f.x, f.y);
+ctx.rotate(f.angle);
+ctx.strokeStyle = "rgba(43, 140, 190, 0.55)";
+ctx.lineWidth = 1.4;
+for (let i = 0; i < 6; i++) {
+ctx.rotate(Math.PI / 3);
+ctx.beginPath();
+ctx.moveTo(0, 0);
+ctx.lineTo(0, -f.size);
+ctx.moveTo(0, -f.size * 0.55);
+ctx.lineTo(-f.size * 0.3, -f.size * 0.8);
+ctx.moveTo(0, -f.size * 0.55);
+ctx.lineTo(f.size * 0.3, -f.size * 0.8);
+ctx.stroke();
+}
+ctx.restore();
+}
+function loop() {
+ctx.clearRect(0, 0, w, h);
+flakes.forEach(function(f) {
+drawFlake(f);
+f.y += f.speed;
+f.angle += f.spin;
+if (f.y > h + 15) { f.y = -15; f.x = Math.random() * w; }
+});
+requestAnimationFrame(loop);
+}
+renderProducts();
+loop();
+
+
+
