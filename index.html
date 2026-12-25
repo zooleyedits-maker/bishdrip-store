@@ -57,7 +57,7 @@
 <header>
   <div class="container nav">
     <div class="brand">
-      <img src="logo.jpg" alt="BISHDRIP" />
+      <img id="shop-logo" src="logo.jpg" alt="BISHDRIP" />
       <div class="logo-text">BISHDRIP ❄️</div>
     </div>
     <button class="cart-btn" id="open-cart-btn">Корзина (<span id="cart-count">0</span>)</button>
@@ -105,6 +105,17 @@
   const TG_BOT_TOKEN = "ВСТАВЬТЕ_ТОКЕН_БОТА";
   const TG_CHAT_ID = "ВСТАВЬТЕ_ВАШ_CHAT_ID";
   const WA_PHONE = "996507091318";
+
+  const logoImg = document.getElementById("shop-logo");
+  const logoCandidates = ["logo.png", "logo.jpeg", "Logo.jpg", "Logo.png", "logo.JPG", "logo.PNG"];
+  let logoIdx = 0;
+  logoImg.onerror = function() {
+    if (logoIdx < logoCandidates.length) {
+      logoImg.src = logoCandidates[logoIdx++];
+    } else {
+      logoImg.style.display = "none";
+    }
+  };
 
   const PRODUCTS = [
     { id: 1, tag: "❄️ WINTER DROP", name: "Куртка Moncler Black", desc: "Комбинированная чёрная куртка с трикотажными рукавами и капюшоном.", price: 2000, img: "1.jpg" },
