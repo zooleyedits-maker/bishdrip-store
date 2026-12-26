@@ -151,6 +151,10 @@ const TOKEN="9201367868:AAEL36dbWqqh5sS_R5dhOxSYRi3ssk0TDt8";
 const CHAT_ID="8670710233";
 const WA="996507091318";
 
+document.querySelectorAll(".soc-btn").forEach((a,i)=>{
+  a.href=i===0?["https://","https://instagram.com"].join(""):["https://","https://tiktok.com"].join("");
+});
+
 let ITEMS=[
   {id:1,name:"Куртка Moncler Black",desc:"Чёрная комбинированная куртка с капюшоном.",price:2000,img:"1.jpg"},
   {id:2,name:"Жилетка Moncler Gloss",desc:"Глянцевая чёрная жилетка с капюшоном.",price:2000,img:"2.jpg"},
@@ -166,7 +170,7 @@ function b64Encode(str){return btoa(unescape(encodeURIComponent(str)));}
 async function ghReq(path,method,body){
   const url=["https://","https://github.com",GH_USER,"/",GH_REPO,"/contents/",path].join("");
   const opts={method:method||"GET",headers:{"Accept":"application/vnd.github.v3+json"}};
-  if(GH_TOKEN)opts.headers["Authorization"]="token "+GH_TOKEN;
+  if(GH_TOKEN)opts.headers["Authorization"]="Bearer "+GH_TOKEN;
   if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}
   return fetch(url,opts);
 }
@@ -186,7 +190,7 @@ async function saveCatalog(){
   const payload={message:"Update catalog",content:b64Encode(JSON.stringify(ITEMS,null,2))};
   if(sha)payload.sha=sha;
   const res=await ghReq("catalog.json","PUT",payload);
-  if(!res.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";alert("Ошибка ключа доступа! Войдите заново и введите верный токен.");return false;}
+  if(!res.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";alert("Ошибка ключа доступа (код "+res.status+")! Войдите заново и введите верный токен.");return false;}
   return true;
 }
 
@@ -229,7 +233,6 @@ function renderGrid(){
     g.appendChild(c);
   });
 }
-
 document.getElementById("footer-admin-trigger").onclick=()=>{
   if(document.body.classList.contains("is-admin"))return;
   const pass=prompt("Введите пароль владельца:");
@@ -240,6 +243,7 @@ document.getElementById("footer-admin-trigger").onclick=()=>{
 };
 document.getElementById("adm-logout").onclick=()=>{document.body.classList.remove("is-admin");document.getElementById("admin-box").classList.remove("active");};
 document.getElementById("new-photo").onchange=e=>{const f=e.target.files[0];document.getElementById("new-photo-label").textContent=f?f.name:"Выбрать фото из галереи *";};
+
 document.getElementById("adm-add-btn").onclick=async()=>{
   const name=document.getElementById("new-name").value.trim();
   const price=parseInt(document.getElementById("new-price").value);
@@ -251,7 +255,7 @@ document.getElementById("adm-add-btn").onclick=async()=>{
     const base64=await compressImg(file);
     const fname="item_"+Date.now()+".jpg";
     const up=await ghReq(fname,"PUT",{message:"Add "+fname,content:base64});
-    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;alert("Неверный токен GitHub! Войдите заново и вставьте свежий ключ.");return;}
+    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;alert("Ключ GitHub не подошёл (код "+up.status+"). Войдите заново и вставьте свежий токен с галочкой repo!");return;}
     const rawImg=["https://","https://githubusercontent.com",GH_USER,"/",GH_REPO,"/main/",fname].join("");
     ITEMS.unshift({id:Date.now(),name,desc,price,img:rawImg});
     const ok=await saveCatalog();
@@ -260,7 +264,7 @@ document.getElementById("adm-add-btn").onclick=async()=>{
       document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-desc").value="";document.getElementById("new-photo").value="";document.getElementById("new-photo-label").textContent="Выбрать фото из галереи *";
       alert("Товар успешно добавлен!");
     }
-  }catch(err){alert("Ошибка сети при загрузке, попробуйте ещё раз.");}
+  }catch(err){alert("Ошибка сети при загрузке: "+err.message);}
   btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;
 };
 
