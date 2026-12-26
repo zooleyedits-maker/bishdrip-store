@@ -39,7 +39,7 @@
     .card-desc { font-size:11px; color:var(--muted); margin-bottom:10px; flex:1; }
     .card-footer { display:flex; justify-content:space-between; align-items:center; gap:6px; }
     .price { font-size:16px; font-weight:800; color:var(--text); }
-    .add-icon-btn { display:flex; align-items:center; justify-content:center; width:38px; height:36px; border-radius:10px; background:#e6f3fb; border:1px solid var(--accent); color:var(--dark); cursor:pointer; transition:0.15s; }
+    .add-icon-btn { display:flex; align-items:center; justify-content:center; width:38px; height:36px; border-radius:10px; background:#e6f3fb; border:1px solid var(--accent); color:var(--dark); cursor:pointer; }
     .add-icon-btn:hover { background:var(--accent); color:#fff; }
     .bottom-cart-wrap { display:flex; justify-content:center; padding:10px 0 36px; }
     .cart-icon-btn { position:relative; display:flex; align-items:center; justify-content:center; width:64px; height:64px; border-radius:18px; background:linear-gradient(135deg,#2b8cbe,#1b6ca8); border:2px solid #fff; color:#fff; cursor:pointer; box-shadow:0 8px 22px rgba(27,108,168,0.28); }
@@ -86,9 +86,9 @@
   <div class="toolbar">
     <div class="cats" id="cat-tabs">
       <button class="cat-btn active" data-cat="all">Все</button>
-      <button class="cat-btn" data-cat="jackets">Куртки</button>
-      <button class="cat-btn" data-cat="vests">Жилетки</button>
-      <button class="cat-btn" data-cat="windbreakers">Ветровки</button>
+      <button class="cat-btn" data-cat="Куртки">Куртки</button>
+      <button class="cat-btn" data-cat="Жилетки">Жилетки</button>
+      <button class="cat-btn" data-cat="Ветровки">Ветровки</button>
     </div>
     <select class="sort-sel" id="sort-select">
       <option value="default">Рекомендуем</option>
@@ -131,23 +131,56 @@
   </div>
 </div>
 <script>
+const SHEET_CSV_URL="ВСТАВЬТЕ_ССЫЛКУ_CSV_ИЗ_ТАБЛИЦЫ";
 const TOKEN="9201367868:AAEL36dbWqqh5sS_R5dhOxSYRi3ssk0TDt8";
 const CHAT_ID="8670710233";
 const WA="996507091318";
 
-const ITEMS=[
-  {id:1,cat:"jackets",tag:"❄️ DRIP DROP",name:"Куртка Moncler Black",desc:"Чёрная комбинированная куртка с капюшоном.",price:2000,img:"1.jpg"},
-  {id:2,cat:"vests",tag:"🔥 ХИТ",name:"Жилетка Moncler Gloss",desc:"Глянцевая чёрная жилетка с капюшоном.",price:2000,img:"2.jpg"},
-  {id:3,cat:"jackets",tag:"🎄 ЛИМИТКА",name:"Пуховик Supreme × Jordan",desc:"Тёмно-синий зимний пуховик с мехом.",price:2000,img:"3.jpg"},
-  {id:4,cat:"windbreakers",tag:"⚡ КОМПЛЕКТ",name:"Ветровка Nike Nocta (жёлтая)",desc:"Серо-жёлтая ветровка Nike с лампасами.",price:2000,img:"4.jpg"},
-  {id:5,cat:"windbreakers",tag:"✨ НОВИНКА",name:"Ветровка Nike Nocta (зелёная)",desc:"Оливково-зелёная ветровка Nike Nocta.",price:2000,img:"5.jpg"}
+let ITEMS=[
+  {id:1,cat:"Куртки",tag:"❄️ DRIP DROP",name:"Куртка Moncler Black",desc:"Чёрная комбинированная куртка с капюшоном.",price:2000,img:"1.jpg"},
+  {id:2,cat:"Жилетки",tag:"🔥 ХИТ",name:"Жилетка Moncler Gloss",desc:"Глянцевая чёрная жилетка с капюшоном.",price:2000,img:"2.jpg"},
+  {id:3,cat:"Куртки",tag:"🎄 ЛИМИТКА",name:"Пуховик Supreme × Jordan",desc:"Тёмно-синий зимний пуховик с мехом.",price:2000,img:"3.jpg"},
+  {id:4,cat:"Ветровки",tag:"⚡ КОМПЛЕКТ",name:"Ветровка Nike Nocta (жёлтая)",desc:"Серо-жёлтая ветровка Nike с лампасами.",price:2000,img:"4.jpg"},
+  {id:5,cat:"Ветровки",tag:"✨ НОВИНКА",name:"Ветровка Nike Nocta (зелёная)",desc:"Оливково-зелёная ветровка Nike Nocta.",price:2000,img:"5.jpg"}
 ];
 let cart=[],curCat="all",curSort="default";
 const cartSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 
+function parseCSV(text){
+  const rows=[];let cur=[],val="",inQ=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(inQ){if(ch==='"'&&text[i+1]==='"'){val+='"';i++;}else if(ch==='"')inQ=false;else val+=ch;}
+    else{if(ch==='"')inQ=true;else if(ch===','){cur.push(val);val="";}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;cur.push(val);rows.push(cur);cur=[];val="";}else val+=ch;}
+  }
+  if(val||cur.length){cur.push(val);rows.push(cur);}
+  return rows;
+}
+
+async function loadFromSheet(){
+  if(SHEET_CSV_URL.indexOf("http")!==0)return;
+  try{
+    const res=await fetch(SHEET_CSV_URL);
+    const txt=await res.text();
+    const rows=parseCSV(txt).slice(1).filter(r=>r[0]&&r[0].trim());
+    if(rows.length){
+      ITEMS=rows.map((r,idx)=>({
+        id:idx+1,
+        name:(r[0]||"").trim(),
+        price:parseInt((r[1]||"2000").replace(/\D/g,""))||2000,
+        cat:(r[2]||"Куртки").trim(),
+        tag:(r[3]||"🔥 NEW").trim(),
+        desc:(r[4]||"").trim(),
+        img:(r[5]||"1.jpg").trim()
+      }));
+      renderGrid();
+    }
+  }catch(e){}
+}
+
 function renderGrid(){
   const g=document.getElementById("products-grid");g.innerHTML="";
-  let list=ITEMS.filter(x=>curCat==="all"||x.cat===curCat);
+  let list=ITEMS.filter(x=>curCat==="all"||x.cat.toLowerCase()===curCat.toLowerCase());
   if(curSort==="asc")list.sort((a,b)=>a.price-b.price);
   if(curSort==="desc")list.sort((a,b)=>b.price-a.price);
   list.forEach(p=>{
@@ -221,7 +254,7 @@ document.getElementById("close-cart-btn").onclick=document.getElementById("done-
 const cv=document.getElementById("snow"),cx=cv.getContext("2d");let W=cv.width=innerWidth,H=cv.height=innerHeight;onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
 const fl=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*6+5,v:Math.random()+0.5,a:Math.random()*3,r:(Math.random()-0.5)*0.03}));
 (function loop(){cx.clearRect(0,0,W,H);cx.strokeStyle="rgba(43,140,190,0.55)";cx.lineWidth=1.4;fl.forEach(f=>{cx.save();cx.translate(f.x,f.y);cx.rotate(f.a);for(let k=0;k<6;k++){cx.rotate(1.047);cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-f.s);cx.moveTo(0,-f.s*0.55);cx.lineTo(-f.s*0.3,-f.s*0.8);cx.moveTo(0,-f.s*0.55);cx.lineTo(f.s*0.3,-f.s*0.8);cx.stroke();}cx.restore();f.y+=f.v;f.a+=f.r;if(f.y>H+15){f.y=-15;f.x=Math.random()*W;}});requestAnimationFrame(loop);})();
-renderGrid();
+renderGrid();loadFromSheet();
 </script>
 </body>
 </html>
