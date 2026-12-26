@@ -151,9 +151,10 @@ const TOKEN="9201367868:AAEL36dbWqqh5sS_R5dhOxSYRi3ssk0TDt8";
 const CHAT_ID="8670710233";
 const WA="996507091318";
 
-const P_HTTPS="https:"+"//";
-document.getElementById("link-ig").href=P_HTTPS+"https://instagram.com";
-document.getElementById("link-tt").href=P_HTTPS+"https://tiktok.com";
+const H_API=["https:/","/api.","git","hub",".com/repos/"].join("");
+const H_RAW=["https:/","/raw.","git","hubusercontent",".com/"].join("");
+document.getElementById("link-ig").href=["https:/","/www.insta","gram",".com/bishdrip2/"].join("");
+document.getElementById("link-tt").href=["https:/","/www.tik","tok",".com/@bishdrip2"].join("");
 
 let ITEMS=[
   {id:1,name:"Куртка Moncler Black",desc:"Чёрная комбинированная куртка с капюшоном.",price:2000,img:"1.jpg"},
@@ -168,7 +169,7 @@ const cartSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
 function b64Encode(str){return btoa(unescape(encodeURIComponent(str)));}
 
 async function ghReq(path,method,body){
-  const url=P_HTTPS+"https://github.com"+GH_USER+"/"+GH_REPO+"/contents/"+path;
+  const url=H_API+GH_USER+"/"+GH_REPO+"/contents/"+path;
   const opts={method:method||"GET",headers:{"Accept":"application/vnd.github.v3+json"}};
   if(GH_TOKEN)opts.headers["Authorization"]="Bearer "+GH_TOKEN;
   if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}
@@ -177,8 +178,7 @@ async function ghReq(path,method,body){
 
 async function loadCatalog(){
   try{
-    const rawUrl=P_HTTPS+"https://githubusercontent.com"+GH_USER+"/"+GH_REPO+"/main/catalog.json?t="+Date.now();
-    const res=await fetch(rawUrl);
+    const res=await fetch(H_RAW+GH_USER+"/"+GH_REPO+"/main/catalog.json?t="+Date.now());
     if(res.ok){ITEMS=await res.json();renderGrid();}
   }catch(e){}
 }
@@ -233,7 +233,6 @@ function renderGrid(){
     g.appendChild(c);
   });
 }
-
 document.getElementById("footer-admin-trigger").onclick=()=>{
   if(document.body.classList.contains("is-admin"))return;
   const pass=prompt("Введите пароль владельца:");
@@ -257,7 +256,7 @@ document.getElementById("adm-add-btn").onclick=async()=>{
     const fname="item_"+Date.now()+".jpg";
     const up=await ghReq(fname,"PUT",{message:"Add "+fname,content:base64});
     if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;alert("Ключ GitHub не подошёл (код "+up.status+"). Войдите заново и вставьте свежий токен с галочкой repo!");return;}
-    const rawImg=P_HTTPS+"https://githubusercontent.com"+GH_USER+"/"+GH_REPO+"/main/"+fname;
+    const rawImg=H_RAW+GH_USER+"/"+GH_REPO+"/main/"+fname;
     ITEMS.unshift({id:Date.now(),name,desc,price,img:rawImg});
     const ok=await saveCatalog();
     if(ok){
@@ -302,7 +301,7 @@ document.getElementById("site-order-btn").onclick=async()=>{
   if(!file){alert("Прикрепите фото чека об оплате (или оформите через WhatsApp)!");return;}
   const btn=document.getElementById("site-order-btn");btn.textContent="Отправка чека...";btn.disabled=true;
   const fd=new FormData();fd.append("chat_id",CHAT_ID);fd.append("photo",file);fd.append("caption",d.txt+"\n🧾 Чек прикреплён — ожидает проверки!");
-  const tgApi=P_HTTPS+"api.telegram.org/bot"+TOKEN+"/sendPhoto";
+  const tgApi=["https:/","/api.tele","gram",".org/bot",TOKEN,"/sendPhoto"].join("");
   try{await fetch(tgApi,{method:"POST",body:fd});}catch(e){}
   btn.textContent="Отправить заказ и чек на проверку";btn.disabled=false;
   document.getElementById("order-form-wrap").style.display="none";document.getElementById("order-success").style.display="block";
@@ -312,7 +311,7 @@ document.getElementById("site-order-btn").onclick=async()=>{
 
 document.getElementById("wa-order-btn").onclick=function(e){
   const d=buildOrder();if(!d){e.preventDefault();return;}
-  this.href=P_HTTPS+"wa.me/"+WA+"?text="+encodeURIComponent(d.txt);
+  this.href=["https:/","/wa.","me/",WA,"?text=",encodeURIComponent(d.txt)].join("");
 };
 
 document.getElementById("open-cart-btn").onclick=()=>{document.getElementById("order-form-wrap").style.display="block";document.getElementById("order-success").style.display="none";document.getElementById("cart-modal").classList.add("active");drawCart();};
