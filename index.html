@@ -27,12 +27,9 @@
     .admin-panel.active { display:block; }
     .admin-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
     .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 0 6px; }
-    .cats { display:flex; gap:6px; flex-wrap:wrap; }
-    .cat-btn { padding:7px 14px; border-radius:99px; border:1px solid var(--border); background:#fff; color:var(--text); font-size:13px; font-weight:600; cursor:pointer; }
-    .cat-btn.active { background:var(--dark); color:#fff; border-color:var(--dark); }
-    .sort-sel { width:auto; padding:7px 12px; border-radius:99px; border:1px solid var(--border); background:#fff; font-size:13px; color:var(--text); margin:0; }
-    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px 0 24px; }
+    .toolbar { display:flex; justify-content:flex-end; align-items:center; padding:8px 0 4px; }
+    .sort-sel { width:auto; padding:7px 14px; border-radius:99px; border:1px solid var(--border); background:#fff; font-size:13px; color:var(--text); margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:10px 0 24px; }
     @media(min-width:680px){ .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; } }
     .card { position:relative; background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
     .card img { width:100%; height:195px; object-fit:cover; background:#e6eff6; }
@@ -41,7 +38,6 @@
     body.is-admin .card-adm-bar { display:flex; }
     .adm-mini-btn { border:none; border-radius:8px; padding:6px 9px; font-size:12px; font-weight:700; cursor:pointer; color:#fff; box-shadow:0 3px 10px rgba(0,0,0,0.25); }
     .card-body { padding:10px; display:flex; flex-direction:column; flex:1; }
-    .card-tag { font-size:10px; color:var(--accent); font-weight:700; margin-bottom:3px; }
     .card-title { font-size:14px; font-weight:700; margin-bottom:4px; }
     .card-desc { font-size:11px; color:var(--muted); margin-bottom:10px; flex:1; }
     .card-footer { display:flex; justify-content:space-between; align-items:center; gap:6px; }
@@ -99,8 +95,6 @@
     <div class="admin-grid">
       <input type="text" id="new-name" placeholder="Название товара *" />
       <input type="number" id="new-price" placeholder="Цена в сомах *" />
-      <select id="new-cat"><option value="Куртки">Куртки</option><option value="Жилетки">Жилетки</option><option value="Ветровки">Ветровки</option></select>
-      <input type="text" id="new-tag" placeholder="Метка (напр. 🔥 NEW)" value="🔥 NEW" />
     </div>
     <input type="text" id="new-desc" placeholder="Описание и размеры (напр. Размеры M-XL)" />
     <label class="file-label" style="margin-bottom:10px;">📸 <span id="new-photo-label">Выбрать фото из галереи *</span><input type="file" id="new-photo" accept="image/*" /></label>
@@ -108,12 +102,6 @@
   </section>
 
   <div class="toolbar">
-    <div class="cats" id="cat-tabs">
-      <button class="cat-btn active" data-cat="all">Все</button>
-      <button class="cat-btn" data-cat="Куртки">Куртки</button>
-      <button class="cat-btn" data-cat="Жилетки">Жилетки</button>
-      <button class="cat-btn" data-cat="Ветровки">Ветровки</button>
-    </div>
     <select class="sort-sel" id="sort-select">
       <option value="default">Рекомендуем</option>
       <option value="asc">Сначала дешевле</option>
@@ -164,13 +152,13 @@ const CHAT_ID="8670710233";
 const WA="996507091318";
 
 let ITEMS=[
-  {id:1,cat:"Куртки",tag:"❄️ DRIP DROP",name:"Куртка Moncler Black",desc:"Чёрная комбинированная куртка с капюшоном.",price:2000,img:"1.jpg"},
-  {id:2,cat:"Жилетки",tag:"🔥 ХИТ",name:"Жилетка Moncler Gloss",desc:"Глянцевая чёрная жилетка с капюшоном.",price:2000,img:"2.jpg"},
-  {id:3,cat:"Куртки",tag:"🎄 ЛИМИТКА",name:"Пуховик Supreme × Jordan",desc:"Тёмно-синий зимний пуховик с мехом.",price:2000,img:"3.jpg"},
-  {id:4,cat:"Ветровки",tag:"⚡ КОМПЛЕКТ",name:"Ветровка Nike Nocta (жёлтая)",desc:"Серо-жёлтая ветровка Nike с лампасами.",price:2000,img:"4.jpg"},
-  {id:5,cat:"Ветровки",tag:"✨ НОВИНКА",name:"Ветровка Nike Nocta (зелёная)",desc:"Оливково-зелёная ветровка Nike Nocta.",price:2000,img:"5.jpg"}
+  {id:1,name:"Куртка Moncler Black",desc:"Чёрная комбинированная куртка с капюшоном.",price:2000,img:"1.jpg"},
+  {id:2,name:"Жилетка Moncler Gloss",desc:"Глянцевая чёрная жилетка с капюшоном.",price:2000,img:"2.jpg"},
+  {id:3,name:"Пуховик Supreme × Jordan",desc:"Тёмно-синий зимний пуховик с мехом.",price:2000,img:"3.jpg"},
+  {id:4,name:"Ветровка Nike Nocta (жёлтая)",desc:"Серо-жёлтая ветровка Nike с лампасами.",price:2000,img:"4.jpg"},
+  {id:5,name:"Ветровка Nike Nocta (зелёная)",desc:"Оливково-зелёная ветровка Nike Nocta.",price:2000,img:"5.jpg"}
 ];
-let cart=[],curCat="all",curSort="default";
+let cart=[],curSort="default";
 const cartSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 
 function b64Encode(str){return btoa(unescape(encodeURIComponent(str)));}
@@ -198,17 +186,37 @@ async function saveCatalog(){
   const payload={message:"Update catalog",content:b64Encode(JSON.stringify(ITEMS,null,2))};
   if(sha)payload.sha=sha;
   const res=await ghReq("catalog.json","PUT",payload);
-  if(!res.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";alert("Ошибка ключа доступа! Войдите заново и введите верный токен.");}
+  if(!res.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";alert("Ошибка ключа доступа! Войдите заново и введите верный токен.");return false;}
+  return true;
+}
+
+function compressImg(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const cv=document.createElement("canvas");
+        const max=900;let w=img.width,h=img.height;
+        if(w>max){h=Math.round(h*max/w);w=max;}
+        cv.width=w;cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL("image/jpeg",0.82).split(",")[1]);
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 function renderGrid(){
   const g=document.getElementById("products-grid");g.innerHTML="";
-  let list=ITEMS.filter(x=>curCat==="all"||x.cat===curCat);
+  let list=[...ITEMS];
   if(curSort==="asc")list.sort((a,b)=>a.price-b.price);
   if(curSort==="desc")list.sort((a,b)=>b.price-a.price);
   list.forEach(p=>{
     const c=document.createElement("div");c.className="card";
-    c.innerHTML='<div class="card-adm-bar"><button class="adm-mini-btn" style="background:#2b8cbe">✏️ Цена</button><button class="adm-mini-btn" style="background:#e63946">🗑️</button></div><img src="'+p.img+'"><div class="card-body"><div class="card-tag">'+p.tag+'</div><div class="card-title">'+p.name+'</div><div class="card-desc">'+p.desc+'</div><div class="card-footer"><div class="price">'+p.price+' сом</div><button class="add-icon-btn" title="В корзину">'+cartSvg+'</button></div></div>';
+    c.innerHTML='<div class="card-adm-bar"><button class="adm-mini-btn" style="background:#2b8cbe">✏️ Цена</button><button class="adm-mini-btn" style="background:#e63946">🗑️</button></div><img src="'+p.img+'"><div class="card-body"><div class="card-title">'+p.name+'</div><div class="card-desc">'+p.desc+'</div><div class="card-footer"><div class="price">'+p.price+' сом</div><button class="add-icon-btn" title="В корзину">'+cartSvg+'</button></div></div>';
     const admBtns=c.querySelectorAll(".adm-mini-btn");
     admBtns[0].onclick=async()=>{
       const np=prompt("Новая цена для "+p.name+":",p.price);
@@ -235,32 +243,27 @@ document.getElementById("new-photo").onchange=e=>{const f=e.target.files[0];docu
 document.getElementById("adm-add-btn").onclick=async()=>{
   const name=document.getElementById("new-name").value.trim();
   const price=parseInt(document.getElementById("new-price").value);
-  const cat=document.getElementById("new-cat").value;
-  const tag=document.getElementById("new-tag").value.trim()||"🔥 NEW";
   const desc=document.getElementById("new-desc").value.trim();
   const file=document.getElementById("new-photo").files[0];
   if(!name||!price||!file){alert("Заполните название, цену и выберите фото!");return;}
-  const btn=document.getElementById("adm-add-btn");btn.textContent="Загрузка фото и сохранение...";btn.disabled=true;
-  const reader=new FileReader();
-  reader.onload=async()=>{
-    const base64=reader.result.split(",")[1];
+  const btn=document.getElementById("adm-add-btn");btn.textContent="Сжатие и загрузка...";btn.disabled=true;
+  try{
+    const base64=await compressImg(file);
     const fname="item_"+Date.now()+".jpg";
-    const up=await ghReq(fname,"PUT",{message:"Add photo "+fname,content:base64});
-    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;alert("Ошибка ключа доступа! Войдите заново.");return;}
+    const up=await ghReq(fname,"PUT",{message:"Add "+fname,content:base64});
+    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;alert("Неверный токен GitHub! Войдите заново и вставьте свежий ключ.");return;}
     const rawImg=["https://","https://githubusercontent.com",GH_USER,"/",GH_REPO,"/main/",fname].join("");
-    ITEMS.unshift({id:Date.now(),cat,tag,name,desc,price,img:rawImg});
-    await saveCatalog();
-    renderGrid();
-    document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-desc").value="";document.getElementById("new-photo").value="";document.getElementById("new-photo-label").textContent="Выбрать фото из галереи *";
-    btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;
-    alert("Товар успешно добавлен в магазин!");
-  };
-  reader.readAsDataURL(file);
+    ITEMS.unshift({id:Date.now(),name,desc,price,img:rawImg});
+    const ok=await saveCatalog();
+    if(ok){
+      renderGrid();
+      document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-desc").value="";document.getElementById("new-photo").value="";document.getElementById("new-photo-label").textContent="Выбрать фото из галереи *";
+      alert("Товар успешно добавлен!");
+    }
+  }catch(err){alert("Ошибка сети при загрузке, попробуйте ещё раз.");}
+  btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;
 };
 
-document.querySelectorAll("#cat-tabs button").forEach(b=>{
-  b.onclick=()=>{document.querySelectorAll("#cat-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");curCat=b.dataset.cat;renderGrid();};
-});
 document.getElementById("sort-select").onchange=e=>{curSort=e.target.value;renderGrid();};
 
 function drawCart(){
