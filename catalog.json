@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1798300690290,
+    "name": "Ррр",
+    "desc": "Иииии",
+    "price": 6665,
+    "img": "https://raw.githubusercontent.com/zooleyedits-maker/bishdrip-store/main/item_1798300687705.jpg"
+  },
+  {
+    "id": 1,
+    "name": "Куртка Moncler Black",
+    "desc": "Чёрная комбинированная куртка с капюшоном.",
+    "price": 2000,
+    "img": "1.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Жилетка Moncler Gloss",
+    "desc": "Глянцевая чёрная жилетка с капюшоном.",
+    "price": 2000,
+    "img": "2.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Пуховик Supreme × Jordan",
+    "desc": "Тёмно-синий зимний пуховик с мехом.",
+    "price": 2000,
+    "img": "3.jpg"
+  },
+  {
+    "id": 4,
+    "name": "Ветровка Nike Nocta (жёлтая)",
+    "desc": "Серо-жёлтая ветровка Nike с лампасами.",
+    "price": 2000,
+    "img": "4.jpg"
+  },
+  {
+    "id": 5,
+    "name": "Ветровка Nike Nocta (зелёная)",
+    "desc": "Оливково-зелёная ветровка Nike Nocta.",
+    "price": 2000,
+    "img": "5.jpg"
+  }
+]
