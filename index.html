@@ -23,6 +23,10 @@
     .phone-pill { padding:6px 13px; border-radius:99px; background:#fff; border:1px solid var(--accent); color:var(--dark); text-decoration:none; font-size:13px; font-weight:700; }
     .socials-links { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
     .soc-btn { padding:6px 14px; border-radius:9px; background:#fff; border:1px solid var(--border); color:var(--text); text-decoration:none; font-size:13px; font-weight:600; }
+    .admin-panel { display:none; background:#fff; border:2px solid var(--accent); border-radius:18px; padding:16px; margin:12px 0; box-shadow:0 10px 30px rgba(27,108,168,0.15); }
+    .admin-panel.active { display:block; }
+    .admin-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 0 6px; }
     .cats { display:flex; gap:6px; flex-wrap:wrap; }
     .cat-btn { padding:7px 14px; border-radius:99px; border:1px solid var(--border); background:#fff; color:var(--text); font-size:13px; font-weight:600; cursor:pointer; }
@@ -30,9 +34,12 @@
     .sort-sel { width:auto; padding:7px 12px; border-radius:99px; border:1px solid var(--border); background:#fff; font-size:13px; color:var(--text); margin:0; }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px 0 24px; }
     @media(min-width:680px){ .grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; } }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+    .card { position:relative; background:var(--card); border:1px solid var(--border); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
     .card img { width:100%; height:195px; object-fit:cover; background:#e6eff6; }
     @media(min-width:600px){ .card img { height:250px; } }
+    .card-adm-bar { display:none; position:absolute; top:8px; right:8px; gap:6px; z-index:4; }
+    body.is-admin .card-adm-bar { display:flex; }
+    .adm-mini-btn { border:none; border-radius:8px; padding:6px 9px; font-size:12px; font-weight:700; cursor:pointer; color:#fff; box-shadow:0 3px 10px rgba(0,0,0,0.25); }
     .card-body { padding:10px; display:flex; flex-direction:column; flex:1; }
     .card-tag { font-size:10px; color:var(--accent); font-weight:700; margin-bottom:3px; }
     .card-title { font-size:14px; font-weight:700; margin-bottom:4px; }
@@ -56,11 +63,11 @@
     .qr-box { background:#f2f8fc; border:1.5px dashed var(--accent); border-radius:12px; padding:12px; text-align:center; margin:8px 0 10px; }
     .qr-box p { font-size:12px; color:var(--muted); margin-bottom:8px; }
     .qr-box img { width:165px; height:165px; object-fit:contain; border-radius:8px; background:#fff; padding:4px; }
-    .file-label { display:block; background:#fff; border:1px solid var(--accent); border-radius:9px; padding:10px; font-size:13px; font-weight:600; color:var(--dark); cursor:pointer; margin-top:8px; }
+    .file-label { display:block; background:#fff; border:1px solid var(--accent); border-radius:9px; padding:10px; font-size:13px; font-weight:600; color:var(--dark); cursor:pointer; margin-top:8px; text-align:center; }
     .file-label input { display:none; }
     .submit-btn { width:100%; padding:13px; border:none; border-radius:11px; font-weight:700; font-size:15px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#2b8cbe,#1b6ca8); }
     .wa-btn { display:block; width:100%; text-align:center; text-decoration:none; padding:12px; border-radius:11px; border:1px solid #25D366; background:#eafff2; color:#128C7E; font-size:14px; font-weight:700; cursor:pointer; margin-top:8px; }
-    footer { text-align:center; padding:20px; border-top:1px solid var(--border); color:var(--muted); font-size:12px; }
+    footer { text-align:center; padding:20px; border-top:1px solid var(--border); color:var(--muted); font-size:12px; cursor:pointer; }
   </style>
 </head>
 <body>
@@ -83,6 +90,23 @@
       <a class="soc-btn" href="https://tiktok.com" target="_blank">🎵 TikTok @bishdrip2</a>
     </div>
   </section>
+
+  <section class="admin-panel" id="admin-box">
+    <div class="admin-head">
+      <h3 style="color:#1b6ca8;">⚙️ Панель владельца BISHDRIP</h3>
+      <button class="close-btn" id="adm-logout" style="font-size:14px;font-weight:700;">Выйти ✕</button>
+    </div>
+    <div class="admin-grid">
+      <input type="text" id="new-name" placeholder="Название товара *" />
+      <input type="number" id="new-price" placeholder="Цена в сомах *" />
+      <select id="new-cat"><option value="Куртки">Куртки</option><option value="Жилетки">Жилетки</option><option value="Ветровки">Ветровки</option></select>
+      <input type="text" id="new-tag" placeholder="Метка (напр. 🔥 NEW)" value="🔥 NEW" />
+    </div>
+    <input type="text" id="new-desc" placeholder="Описание и размеры (напр. Размеры M-XL)" />
+    <label class="file-label" style="margin-bottom:10px;">📸 <span id="new-photo-label">Выбрать фото из галереи *</span><input type="file" id="new-photo" accept="image/*" /></label>
+    <button class="submit-btn" id="adm-add-btn">+ Опубликовать товар на сайт</button>
+  </section>
+
   <div class="toolbar">
     <div class="cats" id="cat-tabs">
       <button class="cat-btn active" data-cat="all">Все</button>
@@ -104,7 +128,7 @@
     </button>
   </div>
 </main>
-<footer>© 2026 BISHDRIP • Дрип стиль • Доставка по Бишкеку и КР</footer>
+<footer id="footer-admin-trigger">© 2026 BISHDRIP • Дрип стиль • Вход для владельца 🔒</footer>
 <div class="modal-bg" id="cart-modal">
   <div class="modal">
     <div class="modal-head"><h3>Оформление заказа 🎁</h3><button class="close-btn" id="close-cart-btn">×</button></div>
@@ -131,7 +155,10 @@
   </div>
 </div>
 <script>
-const SHEET_CSV_URL="ВСТАВЬТЕ_ССЫЛКУ_CSV_ИЗ_ТАБЛИЦЫ";
+const ADMIN_PASS="148852";
+const GH_USER="zooleyedits-maker";
+const GH_REPO="bishdrip-store";
+let GH_TOKEN=localStorage.getItem("bd_gh_token")||"";
 const TOKEN="9201367868:AAEL36dbWqqh5sS_R5dhOxSYRi3ssk0TDt8";
 const CHAT_ID="8670710233";
 const WA="996507091318";
@@ -146,50 +173,91 @@ let ITEMS=[
 let cart=[],curCat="all",curSort="default";
 const cartSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 
-function parseCSV(text){
-  const rows=[];let cur=[],val="",inQ=false;
-  for(let i=0;i<text.length;i++){
-    const ch=text[i];
-    if(inQ){if(ch==='"'&&text[i+1]==='"'){val+='"';i++;}else if(ch==='"')inQ=false;else val+=ch;}
-    else{if(ch==='"')inQ=true;else if(ch===','){cur.push(val);val="";}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;cur.push(val);rows.push(cur);cur=[];val="";}else val+=ch;}
-  }
-  if(val||cur.length){cur.push(val);rows.push(cur);}
-  return rows;
+function b64Encode(str){return btoa(unescape(encodeURIComponent(str)));}
+
+async function ghReq(path,method,body){
+  const url=["https://","https://github.com",GH_USER,"/",GH_REPO,"/contents/",path].join("");
+  const opts={method:method||"GET",headers:{"Accept":"application/vnd.github.v3+json"}};
+  if(GH_TOKEN)opts.headers["Authorization"]="token "+GH_TOKEN;
+  if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}
+  return fetch(url,opts);
 }
 
-async function loadFromSheet(){
-  if(SHEET_CSV_URL.indexOf("http")!==0)return;
+async function loadCatalog(){
   try{
-    const res=await fetch(SHEET_CSV_URL);
-    const txt=await res.text();
-    const rows=parseCSV(txt).slice(1).filter(r=>r[0]&&r[0].trim());
-    if(rows.length){
-      ITEMS=rows.map((r,idx)=>({
-        id:idx+1,
-        name:(r[0]||"").trim(),
-        price:parseInt((r[1]||"2000").replace(/\D/g,""))||2000,
-        cat:(r[2]||"Куртки").trim(),
-        tag:(r[3]||"🔥 NEW").trim(),
-        desc:(r[4]||"").trim(),
-        img:(r[5]||"1.jpg").trim()
-      }));
-      renderGrid();
-    }
+    const rawUrl=["https://","https://githubusercontent.com",GH_USER,"/",GH_REPO,"/main/catalog.json?t=",Date.now()].join("");
+    const res=await fetch(rawUrl);
+    if(res.ok){ITEMS=await res.json();renderGrid();}
   }catch(e){}
+}
+
+async function saveCatalog(){
+  let sha=null;
+  const check=await ghReq("catalog.json?t="+Date.now());
+  if(check.ok){const d=await check.json();sha=d.sha;}
+  const payload={message:"Update catalog",content:b64Encode(JSON.stringify(ITEMS,null,2))};
+  if(sha)payload.sha=sha;
+  const res=await ghReq("catalog.json","PUT",payload);
+  if(!res.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";alert("Ошибка ключа доступа! Войдите заново и введите верный токен.");}
 }
 
 function renderGrid(){
   const g=document.getElementById("products-grid");g.innerHTML="";
-  let list=ITEMS.filter(x=>curCat==="all"||x.cat.toLowerCase()===curCat.toLowerCase());
+  let list=ITEMS.filter(x=>curCat==="all"||x.cat===curCat);
   if(curSort==="asc")list.sort((a,b)=>a.price-b.price);
   if(curSort==="desc")list.sort((a,b)=>b.price-a.price);
   list.forEach(p=>{
     const c=document.createElement("div");c.className="card";
-    c.innerHTML='<img src="'+p.img+'"><div class="card-body"><div class="card-tag">'+p.tag+'</div><div class="card-title">'+p.name+'</div><div class="card-desc">'+p.desc+'</div><div class="card-footer"><div class="price">'+p.price+' сом</div><button class="add-icon-btn" title="В корзину">'+cartSvg+'</button></div></div>';
-    c.querySelector("button").onclick=()=>{const f=cart.find(x=>x.id===p.id);f?f.qty++:cart.push({...p,qty:1});drawCart();};
+    c.innerHTML='<div class="card-adm-bar"><button class="adm-mini-btn" style="background:#2b8cbe">✏️ Цена</button><button class="adm-mini-btn" style="background:#e63946">🗑️</button></div><img src="'+p.img+'"><div class="card-body"><div class="card-tag">'+p.tag+'</div><div class="card-title">'+p.name+'</div><div class="card-desc">'+p.desc+'</div><div class="card-footer"><div class="price">'+p.price+' сом</div><button class="add-icon-btn" title="В корзину">'+cartSvg+'</button></div></div>';
+    const admBtns=c.querySelectorAll(".adm-mini-btn");
+    admBtns[0].onclick=async()=>{
+      const np=prompt("Новая цена для "+p.name+":",p.price);
+      if(np&&!isNaN(np)){p.price=parseInt(np);renderGrid();await saveCatalog();}
+    };
+    admBtns[1].onclick=async()=>{
+      if(confirm("Удалить "+p.name+"?")){ITEMS=ITEMS.filter(x=>x.id!==p.id);renderGrid();await saveCatalog();}
+    };
+    c.querySelector(".add-icon-btn").onclick=()=>{const f=cart.find(x=>x.id===p.id);f?f.qty++:cart.push({...p,qty:1});drawCart();};
     g.appendChild(c);
   });
 }
+
+document.getElementById("footer-admin-trigger").onclick=()=>{
+  if(document.body.classList.contains("is-admin"))return;
+  const pass=prompt("Введите пароль владельца:");
+  if(pass===ADMIN_PASS){
+    if(!GH_TOKEN){const t=prompt("Вставьте ваш GitHub-ключ (нужен только при первом входе):");if(!t)return;GH_TOKEN=t.trim();localStorage.setItem("bd_gh_token",GH_TOKEN);}
+    document.body.classList.add("is-admin");document.getElementById("admin-box").classList.add("active");window.scrollTo({top:0,behavior:"smooth"});
+  }else if(pass!==null)alert("Неверный пароль!");
+};
+document.getElementById("adm-logout").onclick=()=>{document.body.classList.remove("is-admin");document.getElementById("admin-box").classList.remove("active");};
+document.getElementById("new-photo").onchange=e=>{const f=e.target.files[0];document.getElementById("new-photo-label").textContent=f?f.name:"Выбрать фото из галереи *";};
+document.getElementById("adm-add-btn").onclick=async()=>{
+  const name=document.getElementById("new-name").value.trim();
+  const price=parseInt(document.getElementById("new-price").value);
+  const cat=document.getElementById("new-cat").value;
+  const tag=document.getElementById("new-tag").value.trim()||"🔥 NEW";
+  const desc=document.getElementById("new-desc").value.trim();
+  const file=document.getElementById("new-photo").files[0];
+  if(!name||!price||!file){alert("Заполните название, цену и выберите фото!");return;}
+  const btn=document.getElementById("adm-add-btn");btn.textContent="Загрузка фото и сохранение...";btn.disabled=true;
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    const base64=reader.result.split(",")[1];
+    const fname="item_"+Date.now()+".jpg";
+    const up=await ghReq(fname,"PUT",{message:"Add photo "+fname,content:base64});
+    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;alert("Ошибка ключа доступа! Войдите заново.");return;}
+    const rawImg=["https://","https://githubusercontent.com",GH_USER,"/",GH_REPO,"/main/",fname].join("");
+    ITEMS.unshift({id:Date.now(),cat,tag,name,desc,price,img:rawImg});
+    await saveCatalog();
+    renderGrid();
+    document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-desc").value="";document.getElementById("new-photo").value="";document.getElementById("new-photo-label").textContent="Выбрать фото из галереи *";
+    btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;
+    alert("Товар успешно добавлен в магазин!");
+  };
+  reader.readAsDataURL(file);
+};
+
 document.querySelectorAll("#cat-tabs button").forEach(b=>{
   b.onclick=()=>{document.querySelectorAll("#cat-tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");curCat=b.dataset.cat;renderGrid();};
 });
@@ -209,10 +277,7 @@ function drawCart(){
     b.appendChild(r);
   });
 }
-document.getElementById("receipt-file").onchange=e=>{
-  const f=e.target.files[0];
-  document.getElementById("file-name").textContent=f?f.name:"Прикрепить фото чека";
-};
+document.getElementById("receipt-file").onchange=e=>{const f=e.target.files[0];document.getElementById("file-name").textContent=f?f.name:"Прикрепить фото чека";};
 
 function buildOrder(){
   const n=document.getElementById("cust-name").value.trim(),ph=document.getElementById("cust-phone").value.trim(),sz=document.getElementById("cust-size").value,ad=document.getElementById("cust-address").value.trim();
@@ -228,24 +293,18 @@ document.getElementById("site-order-btn").onclick=async()=>{
   const file=document.getElementById("receipt-file").files[0];
   if(!file){alert("Прикрепите фото чека об оплате (или оформите через WhatsApp)!");return;}
   const btn=document.getElementById("site-order-btn");btn.textContent="Отправка чека...";btn.disabled=true;
-  const fd=new FormData();
-  fd.append("chat_id",CHAT_ID);
-  fd.append("photo",file);
-  fd.append("caption",d.txt+"\n🧾 Чек прикреплён — ожидает проверки!");
+  const fd=new FormData();fd.append("chat_id",CHAT_ID);fd.append("photo",file);fd.append("caption",d.txt+"\n🧾 Чек прикреплён — ожидает проверки!");
   const tgApi=["https://","api.telegram.org/bot",TOKEN,"/sendPhoto"].join("");
   try{await fetch(tgApi,{method:"POST",body:fd});}catch(e){}
   btn.textContent="Отправить заказ и чек на проверку";btn.disabled=false;
-  document.getElementById("order-form-wrap").style.display="none";
-  document.getElementById("order-success").style.display="block";
+  document.getElementById("order-form-wrap").style.display="none";document.getElementById("order-success").style.display="block";
   document.getElementById("success-details").textContent="Сумма: "+d.t+" сом. Чек передан менеджеру на проверку, скоро свяжемся!";
   cart=[];drawCart();
 };
 
 document.getElementById("wa-order-btn").onclick=function(e){
-  const d=buildOrder();
-  if(!d){e.preventDefault();return;}
-  const waUrl=["https://","wa.me/",WA,"?text=",encodeURIComponent(d.txt)].join("");
-  this.href=waUrl;
+  const d=buildOrder();if(!d){e.preventDefault();return;}
+  this.href=["https://","wa.me/",WA,"?text=",encodeURIComponent(d.txt)].join("");
 };
 
 document.getElementById("open-cart-btn").onclick=()=>{document.getElementById("order-form-wrap").style.display="block";document.getElementById("order-success").style.display="none";document.getElementById("cart-modal").classList.add("active");drawCart();};
@@ -254,7 +313,7 @@ document.getElementById("close-cart-btn").onclick=document.getElementById("done-
 const cv=document.getElementById("snow"),cx=cv.getContext("2d");let W=cv.width=innerWidth,H=cv.height=innerHeight;onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
 const fl=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*6+5,v:Math.random()+0.5,a:Math.random()*3,r:(Math.random()-0.5)*0.03}));
 (function loop(){cx.clearRect(0,0,W,H);cx.strokeStyle="rgba(43,140,190,0.55)";cx.lineWidth=1.4;fl.forEach(f=>{cx.save();cx.translate(f.x,f.y);cx.rotate(f.a);for(let k=0;k<6;k++){cx.rotate(1.047);cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-f.s);cx.moveTo(0,-f.s*0.55);cx.lineTo(-f.s*0.3,-f.s*0.8);cx.moveTo(0,-f.s*0.55);cx.lineTo(f.s*0.3,-f.s*0.8);cx.stroke();}cx.restore();f.y+=f.v;f.a+=f.r;if(f.y>H+15){f.y=-15;f.x=Math.random()*W;}});requestAnimationFrame(loop);})();
-renderGrid();loadFromSheet();
+renderGrid();loadCatalog();
 </script>
 </body>
 </html>
