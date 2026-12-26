@@ -27,6 +27,9 @@
     .admin-panel.active { display:block; }
     .admin-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
     .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .save-bar { display:none; background:#e8f8f0; border:1.5px solid #25a264; border-radius:12px; padding:12px; margin-top:12px; text-align:center; }
+    .save-bar.show { display:block; }
+    .save-changes-btn { width:100%; padding:13px; border:none; border-radius:10px; font-weight:800; font-size:15px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#25a264,#1b7e4c); }
     .toolbar { display:flex; justify-content:flex-end; align-items:center; padding:8px 0 4px; }
     .sort-sel { width:auto; padding:7px 14px; border-radius:99px; border:1px solid var(--border); background:#fff; font-size:13px; color:var(--text); margin:0; }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:10px 0 24px; }
@@ -98,7 +101,11 @@
     </div>
     <input type="text" id="new-desc" placeholder="Описание и размеры (напр. Размеры M-XL)" />
     <label class="file-label" style="margin-bottom:10px;">📸 <span id="new-photo-label">Выбрать фото из галереи *</span><input type="file" id="new-photo" accept="image/*" /></label>
-    <button class="submit-btn" id="adm-add-btn">+ Опубликовать товар на сайт</button>
+    <button class="submit-btn" id="adm-add-btn">+ Добавить товар в список</button>
+    <div class="save-bar" id="save-bar">
+      <p style="font-size:12px;color:#1b7e4c;font-weight:700;margin-bottom:8px;">Есть несохранённые изменения (новые товары, цены или удаление)!</p>
+      <button class="save-changes-btn" id="adm-save-btn">💾 Сохранить изменения на сайт</button>
+    </div>
   </section>
 
   <div class="toolbar">
@@ -163,10 +170,12 @@ let ITEMS=[
   {id:4,name:"Ветровка Nike Nocta (жёлтая)",desc:"Серо-жёлтая ветровка Nike с лампасами.",price:2000,img:"4.jpg"},
   {id:5,name:"Ветровка Nike Nocta (зелёная)",desc:"Оливково-зелёная ветровка Nike Nocta.",price:2000,img:"5.jpg"}
 ];
-let cart=[],curSort="default";
+let cart=[],curSort="default",hasUnsaved=false;
 const cartSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 
 function b64Encode(str){return btoa(unescape(encodeURIComponent(str)));}
+function b64Decode(str){return decodeURIComponent(escape(atob(str)));}
+function markUnsaved(){hasUnsaved=true;document.getElementById("save-bar").classList.add("show");}
 
 async function ghReq(path,method,body){
   const url=H_API+GH_USER+"/"+GH_REPO+"/contents/"+path;
@@ -178,8 +187,12 @@ async function ghReq(path,method,body){
 
 async function loadCatalog(){
   try{
-    const res=await fetch(H_RAW+GH_USER+"/"+GH_REPO+"/main/catalog.json?t="+Date.now());
-    if(res.ok){ITEMS=await res.json();renderGrid();}
+    const res=await ghReq("catalog.json?t="+Date.now());
+    if(res.ok){
+      const data=await res.json();
+      ITEMS=JSON.parse(b64Decode(data.content.replace(/\n/g,"")));
+      renderGrid();
+    }
   }catch(e){}
 }
 
@@ -191,6 +204,7 @@ async function saveCatalog(){
   if(sha)payload.sha=sha;
   const res=await ghReq("catalog.json","PUT",payload);
   if(!res.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";alert("Ошибка ключа доступа (код "+res.status+")! Войдите заново и вставьте свежий токен.");return false;}
+  hasUnsaved=false;document.getElementById("save-bar").classList.remove("show");
   return true;
 }
 
@@ -222,12 +236,12 @@ function renderGrid(){
     const c=document.createElement("div");c.className="card";
     c.innerHTML='<div class="card-adm-bar"><button class="adm-mini-btn" style="background:#2b8cbe">✏️ Цена</button><button class="adm-mini-btn" style="background:#e63946">🗑️</button></div><img src="'+p.img+'"><div class="card-body"><div class="card-title">'+p.name+'</div><div class="card-desc">'+p.desc+'</div><div class="card-footer"><div class="price">'+p.price+' сом</div><button class="add-icon-btn" title="В корзину">'+cartSvg+'</button></div></div>';
     const admBtns=c.querySelectorAll(".adm-mini-btn");
-    admBtns[0].onclick=async()=>{
+    admBtns[0].onclick=()=>{
       const np=prompt("Новая цена для "+p.name+":",p.price);
-      if(np&&!isNaN(np)){p.price=parseInt(np);renderGrid();await saveCatalog();}
+      if(np&&!isNaN(np)){p.price=parseInt(np);renderGrid();markUnsaved();}
     };
-    admBtns[1].onclick=async()=>{
-      if(confirm("Удалить "+p.name+"?")){ITEMS=ITEMS.filter(x=>x.id!==p.id);renderGrid();await saveCatalog();}
+    admBtns[1].onclick=()=>{
+      if(confirm("Удалить "+p.name+" из списка?")){ITEMS=ITEMS.filter(x=>x.id!==p.id);renderGrid();markUnsaved();}
     };
     c.querySelector(".add-icon-btn").onclick=()=>{const f=cart.find(x=>x.id===p.id);f?f.qty++:cart.push({...p,qty:1});drawCart();};
     g.appendChild(c);
@@ -250,22 +264,27 @@ document.getElementById("adm-add-btn").onclick=async()=>{
   const desc=document.getElementById("new-desc").value.trim();
   const file=document.getElementById("new-photo").files[0];
   if(!name||!price||!file){alert("Заполните название, цену и выберите фото!");return;}
-  const btn=document.getElementById("adm-add-btn");btn.textContent="Сжатие и загрузка...";btn.disabled=true;
+  const btn=document.getElementById("adm-add-btn");btn.textContent="Загрузка фото...";btn.disabled=true;
   try{
     const base64=await compressImg(file);
     const fname="item_"+Date.now()+".jpg";
     const up=await ghReq(fname,"PUT",{message:"Add "+fname,content:base64});
-    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;alert("Ключ GitHub не подошёл (код "+up.status+"). Войдите заново и вставьте свежий токен с галочкой repo!");return;}
+    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Добавить товар в список";btn.disabled=false;alert("Ключ GitHub не подошёл (код "+up.status+"). Войдите заново и вставьте свежий токен!");return;}
     const rawImg=H_RAW+GH_USER+"/"+GH_REPO+"/main/"+fname;
     ITEMS.unshift({id:Date.now(),name,desc,price,img:rawImg});
-    const ok=await saveCatalog();
-    if(ok){
-      renderGrid();
-      document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-desc").value="";document.getElementById("new-photo").value="";document.getElementById("new-photo-label").textContent="Выбрать фото из галереи *";
-      alert("Товар успешно добавлен!");
-    }
+    renderGrid();
+    markUnsaved();
+    document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-desc").value="";document.getElementById("new-photo").value="";document.getElementById("new-photo-label").textContent="Выбрать фото из галереи *";
+    alert("Товар добавлен! Нажмите зелёную кнопку «Сохранить изменения на сайт» ниже.");
   }catch(err){alert("Ошибка сети при загрузке: "+err.message);}
-  btn.textContent="+ Опубликовать товар на сайт";btn.disabled=false;
+  btn.textContent="+ Добавить товар в список";btn.disabled=false;
+};
+
+document.getElementById("adm-save-btn").onclick=async()=>{
+  const btn=document.getElementById("adm-save-btn");btn.textContent="Сохранение на сайт...";btn.disabled=true;
+  const ok=await saveCatalog();
+  btn.textContent="💾 Сохранить изменения на сайт";btn.disabled=false;
+  if(ok)alert("✅ Все изменения успешно сохранены и опубликованы для всех покупателей!");
 };
 
 document.getElementById("sort-select").onchange=e=>{curSort=e.target.value;renderGrid();};
