@@ -150,196 +150,250 @@
   </div>
 </div>
 <script>
-const ADMIN_PASS="148852";
-const GH_USER="zooleyedits-maker";
-const GH_REPO="bishdrip-store";
-let GH_TOKEN=localStorage.getItem("bd_gh_token")||"";
-const TOKEN="9201367868:AAEL36dbWqqh5sS_R5dhOxSYRi3ssk0TDt8";
-const CHAT_ID="8670710233";
-const WA="996507091318";
+const ADMIN_PASS = "148852";
+const GH_USER = "zooleyedits-maker";
+const GH_REPO = "bishdrip-store";
+let GH_TOKEN = localStorage.getItem("bd_gh_token") || "";
+const TOKEN = "9201367868:AAEL36dbWqqh5sS_R5dhOxSYRi3ssk0TDt8";
+const CHAT_ID = "8670710233";
+const WA = "996507091318";
 
-const H_API=["https:/","/api.","git","hub",".com/repos/"].join("");
-const H_RAW=["https:/","/raw.","git","hubusercontent",".com/"].join("");
-document.getElementById("link-ig").href=["https:/","/www.insta","gram",".com/bishdrip2/"].join("");
-document.getElementById("link-tt").href=["https:/","/www.tik","tok",".com/@bishdrip2"].join("");
+const H_API = ["https:/", "/api.", "git", "hub", ".com/repos/"].join("");
+const H_RAW = ["https:/", "/raw.", "git", "hubusercontent", ".com/"].join("");
+document.getElementById("link-ig").href = ["https:/", "/www.insta", "gram", ".com/bishdrip2/"].join("");
+document.getElementById("link-tt").href = ["https:/", "/www.tik", "tok", ".com/@bishdrip2"].join("");
 
-let ITEMS=[
-  {id:1,name:"Куртка Moncler Black",desc:"Чёрная комбинированная куртка с капюшоном.",price:2000,img:"1.jpg"},
-  {id:2,name:"Жилетка Moncler Gloss",desc:"Глянцевая чёрная жилетка с капюшоном.",price:2000,img:"2.jpg"},
-  {id:3,name:"Пуховик Supreme × Jordan",desc:"Тёмно-синий зимний пуховик с мехом.",price:2000,img:"3.jpg"},
-  {id:4,name:"Ветровка Nike Nocta (жёлтая)",desc:"Серо-жёлтая ветровка Nike с лампасами.",price:2000,img:"4.jpg"},
-  {id:5,name:"Ветровка Nike Nocta (зелёная)",desc:"Оливково-зелёная ветровка Nike Nocta.",price:2000,img:"5.jpg"}
+let ITEMS = [
+  { id: 1, name: "Куртка Moncler Black", desc: "Чёрная комбинированная куртка с капюшоном.", price: 2000, img: "1.jpg" },
+  { id: 2, name: "Жилетка Moncler Gloss", desc: "Глянцевая чёрная жилетка с капюшоном.", price: 2000, img: "2.jpg" },
+  { id: 3, name: "Пуховик Supreme × Jordan", desc: "Тёмно-синий зимний пуховик с мехом.", price: 2000, img: "3.jpg" },
+  { id: 4, name: "Ветровка Nike Nocta (жёлтая)", desc: "Серо-жёлтая ветровка Nike с лампасами.", price: 2000, img: "4.jpg" },
+  { id: 5, name: "Ветровка Nike Nocta (зелёная)", desc: "Оливково-зелёная ветровка Nike Nocta.", price: 2000, img: "5.jpg" }
 ];
-let cart=[],curSort="default",hasUnsaved=false;
-const cartSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 
-function b64Encode(str){return btoa(unescape(encodeURIComponent(str)));}
-function b64Decode(str){return decodeURIComponent(escape(atob(str)));}
-function markUnsaved(){hasUnsaved=true;document.getElementById("save-bar").classList.add("show");}
+let cart = [], curSort = "default", hasUnsaved = false;
+const cartSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
 
-async function ghReq(path,method,body){
-  const url=H_API+GH_USER+"/"+GH_REPO+"/contents/"+path;
-  const opts={method:method||"GET",headers:{"Accept":"application/vnd.github.v3+json"}};
-  if(GH_TOKEN)opts.headers["Authorization"]="Bearer "+GH_TOKEN;
-  if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}
-  return fetch(url,opts);
+function b64Encode(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64Decode(str) { return decodeURIComponent(escape(atob(str))); }
+function markUnsaved() { hasUnsaved = true; document.getElementById("save-bar").classList.add("show"); }
+
+async function ghReq(path, method, body) {
+  const url = H_API + GH_USER + "/" + GH_REPO + "/contents/" + path;
+  const opts = { method: method || "GET", headers: { "Accept": "application/vnd.github.v3+json" } };
+  if (GH_TOKEN) opts.headers["Authorization"] = "Bearer " + GH_TOKEN;
+  if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  return fetch(url, opts);
 }
 
-async function loadCatalog(){
-  try{
-    const res=await ghReq("catalog.json?t="+Date.now());
-    if(res.ok){
-      const data=await res.json();
-      ITEMS=JSON.parse(b64Decode(data.content.replace(/\n/g,"")));
+async function loadCatalog() {
+  try {
+    const res = await ghReq("catalog.json?t=" + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      ITEMS = JSON.parse(b64Decode(data.content.replace(/\n/g, "")));
       renderGrid();
     }
-  }catch(e){}
+  } catch (e) {}
 }
 
-async function saveCatalog(){
-  let sha=null;
-  const check=await ghReq("catalog.json?t="+Date.now());
-  if(check.ok){const d=await check.json();sha=d.sha;}
-  const payload={message:"Update catalog",content:b64Encode(JSON.stringify(ITEMS,null,2))};
-  if(sha)payload.sha=sha;
-  const res=await ghReq("catalog.json","PUT",payload);
-  if(!res.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";alert("Ошибка ключа доступа (код "+res.status+")! Войдите заново и вставьте свежий токен.");return false;}
-  hasUnsaved=false;document.getElementById("save-bar").classList.remove("show");
+async function saveCatalog() {
+  let sha = null;
+  const check = await ghReq("catalog.json?t=" + Date.now());
+  if (check.ok) { const d = await check.json(); sha = d.sha; }
+  const payload = { message: "Update catalog", content: b64Encode(JSON.stringify(ITEMS, null, 2)) };
+  if (sha) payload.sha = sha;
+  const res = await ghReq("catalog.json", "PUT", payload);
+  if (!res.ok) {
+    localStorage.removeItem("bd_gh_token"); GH_TOKEN = "";
+    alert("Ошибка ключа доступа (код " + res.status + ")! Войдите заново и вставьте свежий токен.");
+    return false;
+  }
+  hasUnsaved = false; document.getElementById("save-bar").classList.remove("show");
   return true;
 }
 
-function compressImg(file){
-  return new Promise(resolve=>{
-    const reader=new FileReader();
-    reader.onload=e=>{
-      const img=new Image();
-      img.onload=()=>{
-        const cv=document.createElement("canvas");
-        const max=900;let w=img.width,h=img.height;
-        if(w>max){h=Math.round(h*max/w);w=max;}
-        cv.width=w;cv.height=h;
-        cv.getContext("2d").drawImage(img,0,0,w,h);
-        resolve(cv.toDataURL("image/jpeg",0.82).split(",")[1]);
+function compressImg(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement("canvas");
+        const max = 900; let w = img.width, h = img.height;
+        if (w > max) { h = Math.round(h * max / w); w = max; }
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL("image/jpeg", 0.82).split(",")[1]);
       };
-      img.src=e.target.result;
+      img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   });
 }
 
-function renderGrid(){
-  const g=document.getElementById("products-grid");g.innerHTML="";
-  let list=[...ITEMS];
-  if(curSort==="asc")list.sort((a,b)=>a.price-b.price);
-  if(curSort==="desc")list.sort((a,b)=>b.price-a.price);
-  list.forEach(p=>{
-    const c=document.createElement("div");c.className="card";
-    c.innerHTML='<div class="card-adm-bar"><button class="adm-mini-btn" style="background:#2b8cbe">✏️ Цена</button><button class="adm-mini-btn" style="background:#e63946">🗑️</button></div><img src="'+p.img+'"><div class="card-body"><div class="card-title">'+p.name+'</div><div class="card-desc">'+p.desc+'</div><div class="card-footer"><div class="price">'+p.price+' сом</div><button class="add-icon-btn" title="В корзину">'+cartSvg+'</button></div></div>';
-    const admBtns=c.querySelectorAll(".adm-mini-btn");
-    admBtns[0].onclick=()=>{
-      const np=prompt("Новая цена для "+p.name+":",p.price);
-      if(np&&!isNaN(np)){p.price=parseInt(np);renderGrid();markUnsaved();}
+function renderGrid() {
+  const g = document.getElementById("products-grid"); g.innerHTML = "";
+  let list = [...ITEMS];
+  if (curSort === "asc") list.sort((a, b) => a.price - b.price);
+  if (curSort === "desc") list.sort((a, b) => b.price - a.price);
+  list.forEach(p => {
+    const c = document.createElement("div"); c.className = "card";
+    c.innerHTML = '<div class="card-adm-bar"><button class="adm-mini-btn" style="background:#2b8cbe">✏️ Цена</button><button class="adm-mini-btn" style="background:#e63946">🗑️</button></div><img src="' + p.img + '"><div class="card-body"><div class="card-title">' + p.name + '</div><div class="card-desc">' + p.desc + '</div><div class="card-footer"><div class="price">' + p.price + ' сом</div><button class="add-icon-btn" title="В корзину">' + cartSvg + '</button></div></div>';
+    const admBtns = c.querySelectorAll(".adm-mini-btn");
+    admBtns[0].onclick = () => {
+      const np = prompt("Новая цена для " + p.name + ":", p.price);
+      if (np && !isNaN(np)) { p.price = parseInt(np); renderGrid(); markUnsaved(); }
     };
-    admBtns[1].onclick=()=>{
-      if(confirm("Удалить "+p.name+" из списка?")){ITEMS=ITEMS.filter(x=>x.id!==p.id);renderGrid();markUnsaved();}
+    admBtns[1].onclick = () => {
+      if (confirm("Удалить " + p.name + " из списка?")) { ITEMS = ITEMS.filter(x => x.id !== p.id); renderGrid(); markUnsaved(); }
     };
-    c.querySelector(".add-icon-btn").onclick=()=>{const f=cart.find(x=>x.id===p.id);f?f.qty++:cart.push({...p,qty:1});drawCart();};
+    c.querySelector(".add-icon-btn").onclick = () => {
+      const f = cart.find(x => x.id === p.id);
+      f ? f.qty++ : cart.push({ ...p, qty: 1 });
+      drawCart();
+    };
     g.appendChild(c);
   });
 }
-document.getElementById("footer-admin-trigger").onclick=()=>{
-  if(document.body.classList.contains("is-admin"))return;
-  const pass=prompt("Введите пароль владельца:");
-  if(pass===ADMIN_PASS){
-    if(!GH_TOKEN){const t=prompt("Вставьте ваш GitHub-ключ (нужен только при первом входе):");if(!t)return;GH_TOKEN=t.trim();localStorage.setItem("bd_gh_token",GH_TOKEN);}
-    document.body.classList.add("is-admin");document.getElementById("admin-box").classList.add("active");window.scrollTo({top:0,behavior:"smooth"});
-  }else if(pass!==null)alert("Неверный пароль!");
+document.getElementById("footer-admin-trigger").onclick = () => {
+  if (document.body.classList.contains("is-admin")) return;
+  const pass = prompt("Введите пароль владельца:");
+  if (pass === ADMIN_PASS) {
+    if (!GH_TOKEN) {
+      const t = prompt("Вставьте ваш GitHub-ключ (нужен только при первом входе):");
+      if (!t) return;
+      GH_TOKEN = t.trim();
+      localStorage.setItem("bd_gh_token", GH_TOKEN);
+    }
+    document.body.classList.add("is-admin");
+    document.getElementById("admin-box").classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else if (pass !== null) alert("Неверный пароль!");
 };
-document.getElementById("adm-logout").onclick=()=>{document.body.classList.remove("is-admin");document.getElementById("admin-box").classList.remove("active");};
-document.getElementById("new-photo").onchange=e=>{const f=e.target.files[0];document.getElementById("new-photo-label").textContent=f?f.name:"Выбрать фото из галереи *";};
 
-document.getElementById("adm-add-btn").onclick=async()=>{
-  const name=document.getElementById("new-name").value.trim();
-  const price=parseInt(document.getElementById("new-price").value);
-  const desc=document.getElementById("new-desc").value.trim();
-  const file=document.getElementById("new-photo").files[0];
-  if(!name||!price||!file){alert("Заполните название, цену и выберите фото!");return;}
-  const btn=document.getElementById("adm-add-btn");btn.textContent="Загрузка фото...";btn.disabled=true;
-  try{
-    const base64=await compressImg(file);
-    const fname="item_"+Date.now()+".jpg";
-    const up=await ghReq(fname,"PUT",{message:"Add "+fname,content:base64});
-    if(!up.ok){localStorage.removeItem("bd_gh_token");GH_TOKEN="";btn.textContent="+ Добавить товар в список";btn.disabled=false;alert("Ключ GitHub не подошёл (код "+up.status+"). Войдите заново и вставьте свежий токен!");return;}
-    const rawImg=H_RAW+GH_USER+"/"+GH_REPO+"/main/"+fname;
-    ITEMS.unshift({id:Date.now(),name,desc,price,img:rawImg});
-    renderGrid();
-    markUnsaved();
-    document.getElementById("new-name").value="";document.getElementById("new-price").value="";document.getElementById("new-desc").value="";document.getElementById("new-photo").value="";document.getElementById("new-photo-label").textContent="Выбрать фото из галереи *";
+document.getElementById("adm-logout").onclick = () => {
+  document.body.classList.remove("is-admin");
+  document.getElementById("admin-box").classList.remove("active");
+};
+
+document.getElementById("new-photo").onchange = e => {
+  const f = e.target.files[0];
+  document.getElementById("new-photo-label").textContent = f ? f.name : "Выбрать фото из галереи *";
+};
+
+document.getElementById("adm-add-btn").onclick = async () => {
+  const name = document.getElementById("new-name").value.trim();
+  const price = parseInt(document.getElementById("new-price").value);
+  const desc = document.getElementById("new-desc").value.trim();
+  const file = document.getElementById("new-photo").files[0];
+  if (!name || !price || !file) { alert("Заполните название, цену и выберите фото!"); return; }
+  const btn = document.getElementById("adm-add-btn"); btn.textContent = "Загрузка фото..."; btn.disabled = true;
+  try {
+    const base64 = await compressImg(file);
+    const fname = "item_" + Date.now() + ".jpg";
+    const up = await ghReq(fname, "PUT", { message: "Add " + fname, content: base64 });
+    if (!up.ok) {
+      localStorage.removeItem("bd_gh_token"); GH_TOKEN = "";
+      btn.textContent = "+ Добавить товар в список"; btn.disabled = false;
+      alert("Ключ GitHub не подошёл (код " + up.status + "). Войдите заново и вставьте свежий токен!");
+      return;
+    }
+    const rawImg = H_RAW + GH_USER + "/" + GH_REPO + "/main/" + fname;
+    ITEMS.unshift({ id: Date.now(), name, desc, price, img: rawImg });
+    renderGrid(); markUnsaved();
+    document.getElementById("new-name").value = ""; document.getElementById("new-price").value = "";
+    document.getElementById("new-desc").value = ""; document.getElementById("new-photo").value = "";
+    document.getElementById("new-photo-label").textContent = "Выбрать фото из галереи *";
     alert("Товар добавлен! Нажмите зелёную кнопку «Сохранить изменения на сайт» ниже.");
-  }catch(err){alert("Ошибка сети при загрузке: "+err.message);}
-  btn.textContent="+ Добавить товар в список";btn.disabled=false;
+  } catch (err) { alert("Ошибка сети при загрузке: " + err.message); }
+  btn.textContent = "+ Добавить товар в список"; btn.disabled = false;
 };
 
-document.getElementById("adm-save-btn").onclick=async()=>{
-  const btn=document.getElementById("adm-save-btn");btn.textContent="Сохранение на сайт...";btn.disabled=true;
-  const ok=await saveCatalog();
-  btn.textContent="💾 Сохранить изменения на сайт";btn.disabled=false;
-  if(ok)alert("✅ Все изменения успешно сохранены и опубликованы для всех покупателей!");
+document.getElementById("adm-save-btn").onclick = async () => {
+  const btn = document.getElementById("adm-save-btn"); btn.textContent = "Сохранение на сайт..."; btn.disabled = true;
+  const ok = await saveCatalog();
+  btn.textContent = "💾 Сохранить изменения на сайт"; btn.disabled = false;
+  if (ok) alert("✅ Все изменения успешно сохранены и опубликованы для всех покупателей!");
 };
 
-document.getElementById("sort-select").onchange=e=>{curSort=e.target.value;renderGrid();};
+document.getElementById("sort-select").onchange = e => { curSort = e.target.value; renderGrid(); };
 
-function drawCart(){
-  document.getElementById("cart-count").textContent=cart.reduce((s,i)=>s+i.qty,0);
-  document.getElementById("cart-total").textContent=cart.reduce((s,i)=>s+i.price*i.qty,0);
-  const b=document.getElementById("cart-items");b.innerHTML="";
-  if(!cart.length){b.innerHTML="<p>Корзина пуста</p>";return;}
-  cart.forEach((i,k)=>{
-    const r=document.createElement("div");r.className="cart-item";
-    r.innerHTML='<div><b>'+i.name+'</b><br><small>'+i.price+' сом × '+i.qty+'</small></div><div style="display:flex;gap:6px;align-items:center"><button class="qty-btn">-</button><span>'+i.qty+'</span><button class="qty-btn">+</button></div>';
-    const btns=r.querySelectorAll("button");
-    btns[0].onclick=()=>{i.qty--;if(i.qty<=0)cart.splice(k,1);drawCart();};
-    btns[1].onclick=()=>{i.qty++;drawCart();};
+function drawCart() {
+  document.getElementById("cart-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById("cart-total").textContent = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const b = document.getElementById("cart-items"); b.innerHTML = "";
+  if (!cart.length) { b.innerHTML = "<p>Корзина пуста</p>"; return; }
+  cart.forEach((i, k) => {
+    const r = document.createElement("div"); r.className = "cart-item";
+    r.innerHTML = '<div><b>' + i.name + '</b><br><small>' + i.price + ' сом × ' + i.qty + '</small></div><div style="display:flex;gap:6px;align-items:center"><button class="qty-btn">-</button><span>' + i.qty + '</span><button class="qty-btn">+</button></div>';
+    const btns = r.querySelectorAll("button");
+    btns[0].onclick = () => { i.qty--; if (i.qty <= 0) cart.splice(k, 1); drawCart(); };
+    btns[1].onclick = () => { i.qty++; drawCart(); };
     b.appendChild(r);
   });
 }
-document.getElementById("receipt-file").onchange=e=>{const f=e.target.files[0];document.getElementById("file-name").textContent=f?f.name:"Прикрепить фото чека";};
 
-function buildOrder(){
-  const n=document.getElementById("cust-name").value.trim(),ph=document.getElementById("cust-phone").value.trim(),sz=document.getElementById("cust-size").value,ad=document.getElementById("cust-address").value.trim();
-  if(!cart.length){alert("Добавьте товар в корзину!");return null;}
-  if(!n||!ph||!ad){alert("Заполните имя, телефон и адрес!");return null;}
-  const l=cart.map((i,k)=>(k+1)+". "+i.name+" ("+i.qty+" шт.) — "+(i.price*i.qty)+" сом").join("\n");
-  const t=cart.reduce((s,i)=>s+i.price*i.qty,0);
-  return{t,ad,txt:"❄️ Новый заказ BISHDRIP:\n"+l+"\n\n💰 Итого: "+t+" сом\n📏 Размер: "+sz+"\n👤 Имя: "+n+"\n📞 Тел: "+ph+"\n📍 Адрес: "+ad};
+document.getElementById("receipt-file").onchange = e => {
+  const f = e.target.files[0];
+  document.getElementById("file-name").textContent = f ? f.name : "Прикрепить фото чека";
+};
+
+function buildOrder() {
+  const n = document.getElementById("cust-name").value.trim(), ph = document.getElementById("cust-phone").value.trim(),
+        sz = document.getElementById("cust-size").value, ad = document.getElementById("cust-address").value.trim();
+  if (!cart.length) { alert("Добавьте товар в корзину!"); return null; }
+  if (!n || !ph || !ad) { alert("Заполните имя, телефон и адрес!"); return null; }
+  const l = cart.map((i, k) => (k + 1) + ". " + i.name + " (" + i.qty + " шт.) — " + (i.price * i.qty) + " сом").join("\n");
+  const t = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  return { t, ad, txt: "❄️ Новый заказ BISHDRIP:\n" + l + "\n\n💰 Итого: " + t + " сом\n📏 Размер: " + sz + "\n👤 Имя: " + n + "\n📞 Тел: " + ph + "\n📍 Адрес: " + ad };
 }
 
-document.getElementById("site-order-btn").onclick=async()=>{
-  const d=buildOrder();if(!d)return;
-  const file=document.getElementById("receipt-file").files[0];
-  if(!file){alert("Прикрепите фото чека об оплате (или оформите через WhatsApp)!");return;}
-  const btn=document.getElementById("site-order-btn");btn.textContent="Отправка чека...";btn.disabled=true;
-  const fd=new FormData();fd.append("chat_id",CHAT_ID);fd.append("photo",file);fd.append("caption",d.txt+"\n🧾 Чек прикреплён — ожидает проверки!");
-  const tgApi=["https:/","/api.tele","gram",".org/bot",TOKEN,"/sendPhoto"].join("");
-  try{await fetch(tgApi,{method:"POST",body:fd});}catch(e){}
-  btn.textContent="Отправить заказ и чек на проверку";btn.disabled=false;
-  document.getElementById("order-form-wrap").style.display="none";document.getElementById("order-success").style.display="block";
-  document.getElementById("success-details").textContent="Сумма: "+d.t+" сом. Чек передан менеджеру на проверку, скоро свяжемся!";
-  cart=[];drawCart();
+document.getElementById("site-order-btn").onclick = async () => {
+  const d = buildOrder(); if (!d) return;
+  const file = document.getElementById("receipt-file").files[0];
+  if (!file) { alert("Прикрепите фото чека об оплате (или оформите через WhatsApp)!"); return; }
+  const btn = document.getElementById("site-order-btn"); btn.textContent = "Отправка чека..."; btn.disabled = true;
+  const fd = new FormData(); fd.append("chat_id", CHAT_ID); fd.append("photo", file); fd.append("caption", d.txt + "\n🧾 Чек прикреплён — ожидает проверки!");
+  const tgApi = ["https:/", "/api.tele", "gram", ".org/bot", TOKEN, "/sendPhoto"].join("");
+  try { await fetch(tgApi, { method: "POST", body: fd }); } catch (e) {}
+  btn.textContent = "Отправить заказ и чек на проверку"; btn.disabled = false;
+  document.getElementById("order-form-wrap").style.display = "none"; document.getElementById("order-success").style.display = "block";
+  document.getElementById("success-details").textContent = "Сумма: " + d.t + " сом. Чек передан менеджеру на проверку, скоро свяжемся!";
+  cart = []; drawCart();
 };
 
-document.getElementById("wa-order-btn").onclick=function(e){
-  const d=buildOrder();if(!d){e.preventDefault();return;}
-  this.href=["https:/","/wa.","me/",WA,"?text=",encodeURIComponent(d.txt)].join("");
+document.getElementById("wa-order-btn").onclick = e => {
+  const d = buildOrder();
+  if (!d) { e.preventDefault(); return; }
+  e.currentTarget.href = "https://wa.me" + WA + "?text=" + encodeURIComponent(d.txt);
 };
 
-document.getElementById("open-cart-btn").onclick=()=>{document.getElementById("order-form-wrap").style.display="block";document.getElementById("order-success").style.display="none";document.getElementById("cart-modal").classList.add("active");drawCart();};
-document.getElementById("close-cart-btn").onclick=document.getElementById("done-btn").onclick=()=>document.getElementById("cart-modal").classList.remove("active");
+document.getElementById("open-cart-btn").onclick = () => {
+  drawCart();
+  document.getElementById("order-form-wrap").style.display = "block";
+  document.getElementById("order-success").style.display = "none";
+  document.getElementById("cart-modal").classList.add("active");
+};
 
-const cv=document.getElementById("snow"),cx=cv.getContext("2d");let W=cv.width=innerWidth,H=cv.height=innerHeight;onresize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;};
-const fl=Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*6+5,v:Math.random()+0.5,a:Math.random()*3,r:(Math.random()-0.5)*0.03}));
-(function loop(){cx.clearRect(0,0,W,H);cx.strokeStyle="rgba(43,140,190,0.55)";cx.lineWidth=1.4;fl.forEach(f=>{cx.save();cx.translate(f.x,f.y);cx.rotate(f.a);for(let k=0;k<6;k++){cx.rotate(1.047);cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-f.s);cx.moveTo(0,-f.s*0.55);cx.lineTo(-f.s*0.3,-f.s*0.8);cx.moveTo(0,-f.s*0.55);cx.lineTo(f.s*0.3,-f.s*0.8);cx.stroke();}cx.restore();f.y+=f.v;f.a+=f.r;if(f.y>H+15){f.y=-15;f.x=Math.random()*W;}});requestAnimationFrame(loop);})();
-renderGrid();loadCatalog();
+document.getElementById("close-cart-btn").onclick = () => document.getElementById("cart-modal").classList.remove("active");
+document.getElementById("done-btn").onclick = () => document.getElementById("cart-modal").classList.remove("active");
+
+window.onbeforeunload = e => { if (hasUnsaved) { e.preventDefault(); e.returnValue = ""; } };
+
+const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
+let W, H, flakes = [];
+function initSnow() {
+  W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+  flakes = Array.from({ length: 45 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.5 + 1, d: Math.random() * 0.8 + 0.3 }));
+}
+function drawSnow() {
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath();
+  flakes.forEach(f => { ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); f.y += f.d; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } });
+  ctx.fill(); requestAnimationFrame(drawSnow);
+}
+window.addEventListener("resize", initSnow);
+initSnow(); drawSnow(); renderGrid(); loadCatalog();
 </script>
 </body>
 </html>
